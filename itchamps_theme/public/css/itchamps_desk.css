@@ -1,0 +1,263 @@
+/* ITChamps Desk Theme — colours only. Frappe v16.54 / HRMS 16.53. No layout or font changes. */
+
+:root,
+[data-theme="light"] {
+	--itc-primary: #008bb1;
+	--itc-primary-strong: #007396;
+	--itc-primary-tint: #e6f4f8;
+	--itc-navy: #1b374c;
+	--itc-teal-light: #33b5d6;
+	--itc-sidebar-bg: linear-gradient(180deg, #0b7c90 0%, #108896 55%, #1296ad 100%);
+	--itc-sidebar-hover: rgba(255, 255, 255, 0.14);
+	--itc-sidebar-label: rgba(255, 255, 255, 0.8);
+	--itc-sidebar-active-ink: #0b7c90;
+
+	--primary: var(--itc-primary);
+	--primary-color: var(--itc-primary);
+	--brand-color: var(--itc-primary);
+	--btn-primary: var(--itc-primary);
+	--checkbox-color: var(--itc-primary);
+	--ink-blue-link: var(--itc-primary-strong);
+	--heading-color: var(--itc-navy);
+	--highlight-color: var(--itc-primary-tint);
+	--sidebar-select-color: var(--itc-primary-tint);
+	--focus-default: 0 0 0 2px rgba(0, 139, 177, 0.35);
+	--focus-outline-default: 2px solid rgba(0, 139, 177, 0.35);
+	--checkbox-focus-shadow: var(--focus-default);
+
+	--bg-blue: #e6f4f8;
+	--text-on-blue: #007396;
+	--bg-green: #dcfce7;
+	--text-on-green: #15803d;
+	--bg-orange: #fef3c7;
+	--text-on-orange: #b45309;
+	--bg-yellow: #fef3c7;
+	--text-on-yellow: #b45309;
+	--bg-red: #fee2e2;
+	--text-on-red: #b91c1c;
+}
+
+[data-theme="dark"] {
+	--itc-primary: #008bb1;
+	--itc-primary-strong: #33b5d6;
+	--itc-primary-tint: rgba(51, 181, 214, 0.14);
+	--itc-navy: #cfe9f1;
+	--itc-sidebar-bg: linear-gradient(180deg, #08596a 0%, #0b6573 55%, #0d6f82 100%);
+	--itc-sidebar-active-ink: #08596a;
+
+	--primary: var(--itc-primary);
+	--btn-primary: var(--itc-primary);
+	--brand-color: var(--itc-primary);
+	--ink-blue-link: var(--itc-primary-strong);
+	--highlight-color: var(--itc-primary-tint);
+	--sidebar-select-color: var(--itc-primary-tint);
+	--focus-default: 0 0 0 2px rgba(51, 181, 214, 0.45);
+}
+
+/* ---------- Buttons ---------- */
+.btn.btn-primary {
+	background-color: var(--itc-primary);
+	border-color: var(--itc-primary);
+	color: #fff;
+	--icon-stroke: #fff;
+}
+.btn.btn-primary:hover,
+.btn.btn-primary:focus,
+.btn.btn-primary:not(:disabled):not(.disabled):active {
+	background-color: var(--itc-primary-strong);
+	border-color: var(--itc-primary-strong);
+	color: #fff;
+}
+/* v16 Espresso buttons (e.g. "Add Leave Application"). Red/danger buttons untouched. */
+.es-button:not([data-theme]):not(.btn-danger) {
+	--bt-solid-bg: var(--itc-primary);
+	--bt-solid-bg-hover: var(--itc-primary-strong);
+	--bt-solid-bg-active: #0b6a80;
+	--bt-solid-fg: #fff;
+}
+[data-theme="dark"] .btn.btn-primary:hover,
+[data-theme="dark"] .btn.btn-primary:focus {
+	background-color: #0b7c90;
+	border-color: #0b7c90;
+}
+
+/* ---------- Status badges (v16 es-badge) ---------- */
+.es-badge[data-theme="blue"],
+.es-badge[data-theme="light-blue"],
+.es-badge[data-theme="cyan"] {
+	background-color: var(--bg-blue);
+	color: var(--text-on-blue);
+}
+.es-badge[data-theme="green"] {
+	background-color: var(--bg-green);
+	color: var(--text-on-green);
+}
+.es-badge[data-theme="orange"],
+.es-badge[data-theme="yellow"] {
+	background-color: var(--bg-orange);
+	color: var(--text-on-orange);
+}
+.es-badge[data-theme="red"] {
+	background-color: var(--bg-red);
+	color: var(--text-on-red);
+}
+[data-theme="dark"] .es-badge[data-theme] {
+	filter: none;
+}
+
+/* ---------- Module sidebar (expanded = portal look) ---------- */
+.body-sidebar-container.expanded .body-sidebar {
+	background: var(--itc-sidebar-bg);
+	border-right-color: transparent;
+	color: #fff;
+	--icon-stroke: #fff;
+}
+.body-sidebar-container.expanded .body-sidebar .sidebar-header,
+.body-sidebar-container.expanded .body-sidebar .sidebar-header .header-title,
+.body-sidebar-container.expanded .body-sidebar .sidebar-header .drop-icon,
+.body-sidebar-container.expanded .body-sidebar .standard-sidebar-item .item-anchor,
+.body-sidebar-container.expanded .body-sidebar .standard-sidebar-item .sidebar-item-label,
+.body-sidebar-container.expanded .body-sidebar .standard-sidebar-item .sidebar-item-icon,
+.body-sidebar-container.expanded .body-sidebar .sidebar-item-suffix,
+.body-sidebar-container.expanded .body-sidebar .sidebar-user-button .avatar-name-email span {
+	color: #fff;
+	--icon-stroke: #fff;
+}
+.body-sidebar-container.expanded .body-sidebar .sidebar-header .header-logo {
+	background: #fff;
+	color: var(--itc-sidebar-active-ink);
+	--icon-stroke: var(--itc-sidebar-active-ink);
+	border-radius: var(--radius);
+}
+.body-sidebar-container.expanded .body-sidebar .sidebar-user-button .avatar-name-email span + span,
+.body-sidebar-container.expanded .body-sidebar .standard-sidebar-item .section-break .sidebar-item-label,
+.body-sidebar-container.expanded .body-sidebar .sidebar-item-suffix .keyboard-shortcut {
+	color: var(--itc-sidebar-label);
+}
+.body-sidebar-container.expanded .body-sidebar .divider {
+	border-top-color: rgba(255, 255, 255, 0.25);
+}
+.body-sidebar-container.expanded .body-sidebar .nested-container {
+	border-left-color: rgba(255, 255, 255, 0.3);
+}
+.body-sidebar-container.expanded .body-sidebar .standard-sidebar-item:not(.active-sidebar):has(a:not(.section-break)):hover,
+.body-sidebar-container.expanded .body-sidebar .sidebar-header:hover,
+.body-sidebar-container.expanded .body-sidebar .dropdown-navbar-user .sidebar-user-button:hover {
+	background-color: var(--itc-sidebar-hover);
+}
+.body-sidebar-container.expanded .body-sidebar .standard-sidebar-item.active-sidebar {
+	background: #fff;
+	border-radius: var(--radius);
+	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+.body-sidebar-container.expanded .body-sidebar .standard-sidebar-item.active-sidebar .item-anchor,
+.body-sidebar-container.expanded .body-sidebar .standard-sidebar-item.active-sidebar .sidebar-item-label,
+.body-sidebar-container.expanded .body-sidebar .standard-sidebar-item.active-sidebar .sidebar-item-icon,
+.body-sidebar-container.expanded .body-sidebar .standard-sidebar-item.active-sidebar .sidebar-item-suffix {
+	color: var(--itc-sidebar-active-ink);
+	--icon-stroke: var(--itc-sidebar-active-ink);
+}
+.body-sidebar-container.expanded .body-sidebar .sidebar-item-control svg,
+.body-sidebar-container.expanded .body-sidebar .sidebar-item-control svg use {
+	stroke: rgba(255, 255, 255, 0.8);
+}
+.body-sidebar-container.expanded .body-sidebar .standard-sidebar-item.active-sidebar .sidebar-item-control svg,
+.body-sidebar-container.expanded .body-sidebar .standard-sidebar-item.active-sidebar .sidebar-item-control svg use {
+	stroke: var(--itc-sidebar-active-ink);
+}
+.body-sidebar-container.expanded .body-sidebar .sidebar-collapse-arrow {
+	color: #fff;
+	--icon-stroke: #fff;
+}
+
+/* Collapsed sidebar keeps Frappe's light surface, teal accents only */
+.body-sidebar-container:not(.expanded) .standard-sidebar-item.active-sidebar .item-anchor,
+.body-sidebar-container:not(.expanded) .standard-sidebar-item.active-sidebar .sidebar-item-icon {
+	color: var(--itc-primary-strong);
+	--icon-stroke: var(--itc-primary-strong);
+}
+
+/* ITChamps logo tile (inserted by itchamps_desk.js) */
+.itc-sidebar-brand {
+	display: none;
+}
+.body-sidebar-container.expanded .itc-sidebar-brand {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: #fff;
+	border-radius: 10px;
+	margin: 8px 8px 4px;
+	padding: 6px 10px;
+	height: 44px;
+}
+.itc-sidebar-brand img {
+	max-height: 32px;
+	max-width: 100%;
+	object-fit: contain;
+}
+
+/* ---------- Dock ---------- */
+.dock {
+	background: var(--itc-sidebar-bg);
+	border-color: transparent;
+	--dock-ink: rgba(255, 255, 255, 0.85);
+	--dock-ink-hover: #fff;
+	--dock-ink-active: var(--itc-sidebar-active-ink);
+}
+.dock .dock-item,
+.dock .dock-utilities .dock-item {
+	color: var(--dock-ink);
+	--icon-stroke: var(--dock-ink);
+}
+.dock .dock-item:hover,
+.dock .dock-utilities .dock-item:hover {
+	background: var(--itc-sidebar-hover);
+	color: #fff;
+	--icon-stroke: #fff;
+}
+.dock .dock-item.active,
+.dock .dock-utilities .dock-item[aria-expanded="true"] {
+	background: #fff;
+	color: var(--itc-sidebar-active-ink);
+	--icon-stroke: var(--itc-sidebar-active-ink);
+}
+.dock .dock-logo {
+	border-bottom-color: rgba(255, 255, 255, 0.25);
+}
+.dock .dock-logo .shell-header {
+	background: #fff;
+}
+
+/* ---------- Lists, forms, headings ---------- */
+.list-row-container:hover,
+.list-row-container:hover .level-right,
+.list-row-container:focus .list-row {
+	background-color: var(--itc-primary-tint);
+}
+.page-head .title-text,
+.page-title .title-text {
+	color: var(--itc-navy);
+}
+a.text-ink-blue-link,
+.text-ink-blue-link,
+.form-section a:not(.btn),
+.frappe-control a:not(.btn) {
+	color: var(--itc-primary-strong);
+}
+input[type="checkbox"]:checked,
+input[type="radio"]:checked:before {
+	background-color: var(--itc-primary);
+	border-color: var(--itc-primary);
+}
+.form-tabs .nav-link.active,
+.form-tabs-list .form-tabs .nav-item .nav-link.active {
+	color: var(--itc-navy);
+	border-bottom-color: var(--itc-primary);
+}
+.frappe-control input:focus,
+.frappe-control select:focus,
+.frappe-control textarea:focus,
+.form-control:focus {
+	box-shadow: var(--focus-default);
+}
