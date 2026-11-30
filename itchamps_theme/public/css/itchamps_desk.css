@@ -7,10 +7,13 @@
 	--itc-primary-tint: #e6f4f8;
 	--itc-navy: #1b374c;
 	--itc-teal-light: #33b5d6;
-	--itc-sidebar-bg: linear-gradient(180deg, #0b7c90 0%, #108896 55%, #1296ad 100%);
+	--itc-sidebar-bg: linear-gradient(180deg, #0a8a9f 0%, #16b6cf 100%); /* same as the ESS portal sidebar */
 	--itc-sidebar-hover: rgba(255, 255, 255, 0.14);
 	--itc-sidebar-label: rgba(255, 255, 255, 0.8);
-	--itc-sidebar-active-ink: #0b7c90;
+	--itc-sidebar-active-ink: #0a8a9f;
+	--itc-page-bg: #f8f9fa;
+	--itc-card-border: #e5e7eb;
+	--itc-card-shadow-hover: 0 4px 12px rgba(0, 139, 177, 0.08);
 
 	--primary: var(--itc-primary);
 	--primary-color: var(--itc-primary);
@@ -44,6 +47,9 @@
 	--itc-navy: #cfe9f1;
 	--itc-sidebar-bg: linear-gradient(180deg, #08596a 0%, #0b6573 55%, #0d6f82 100%);
 	--itc-sidebar-active-ink: #08596a;
+	--itc-page-bg: var(--bg-color);
+	--itc-card-border: var(--border-color);
+	--itc-card-shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.3);
 
 	--primary: var(--itc-primary);
 	--btn-primary: var(--itc-primary);
@@ -260,4 +266,128 @@ input[type="radio"]:checked:before {
 .frappe-control textarea:focus,
 .form-control:focus {
 	box-shadow: var(--focus-default);
+}
+
+/* ---------- Workspace & dashboard pages (cards only; data untouched) ---------- */
+body[data-route^="Workspaces"] .page-container,
+body[data-route^="Workspaces"] .page-head,
+body[data-route^="Workspaces"] .layout-main-section,
+body[data-route^="dashboard-view"] .page-container,
+body[data-route^="dashboard-view"] .page-head,
+body[data-route^="dashboard-view"] .layout-main-section {
+	background-color: var(--itc-page-bg);
+}
+body[data-route^="Workspaces"] .page-head,
+body[data-route^="dashboard-view"] .page-head {
+	border-bottom-color: var(--itc-card-border);
+}
+
+.widget.number-widget-box,
+.widget.dashboard-widget-box,
+.widget.shortcut-widget-box,
+.widget.links-widget-box,
+.widget.quick-list-widget-box,
+.widget.onboarding-widget-box,
+.widget.custom-block-widget-box {
+	background-color: var(--card-bg);
+	border: 1px solid var(--itc-card-border);
+	border-radius: 16px;
+	box-shadow: none;
+	transition: box-shadow 0.15s ease, border-color 0.15s ease;
+}
+.widget.number-widget-box:hover,
+.widget.dashboard-widget-box:hover,
+.widget.shortcut-widget-box:hover,
+.widget.links-widget-box:hover,
+.widget.quick-list-widget-box:hover,
+.widget.custom-block-widget-box:hover {
+	border-color: rgba(0, 139, 177, 0.35);
+	box-shadow: var(--itc-card-shadow-hover);
+}
+
+/* Widget headings */
+.widget .widget-head .widget-title,
+.widget .widget-head .widget-title .ellipsis {
+	color: var(--itc-navy);
+}
+.widget .widget-head .widget-subtitle {
+	color: var(--text-muted);
+}
+
+/* Number cards: portal stat-card look */
+.widget.number-widget-box {
+	padding: 16px 20px;
+}
+.widget.number-widget-box .widget-head .widget-title,
+.widget.number-widget-box .widget-head .widget-title .ellipsis {
+	color: var(--text-muted);
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	font-size: var(--text-xs);
+}
+.widget.number-widget-box .widget-body .widget-content .number {
+	color: var(--itc-navy);
+	font-size: 1.75rem;
+	line-height: 1.2;
+	margin-top: 6px;
+}
+.widget.number-widget-box .widget-body .widget-content .card-stats {
+	display: inline-flex;
+	width: fit-content;
+	align-items: center;
+	margin-top: 8px;
+	padding: 2px 8px;
+	border-radius: 4px;
+	font-size: var(--text-xs);
+}
+.widget.number-widget-box .widget-body .widget-content .card-stats.green-stat {
+	background-color: var(--bg-green);
+	color: var(--text-on-green);
+}
+.widget.number-widget-box .widget-body .widget-content .card-stats.red-stat {
+	background-color: var(--bg-red);
+	color: var(--text-on-red);
+}
+.widget.number-widget-box .widget-body .widget-content .card-stats.grey-stat {
+	background-color: var(--itc-primary-tint);
+	color: var(--itc-primary-strong);
+}
+
+/* Chart cards */
+.widget.dashboard-widget-box {
+	padding: 12px 16px;
+}
+.widget.dashboard-widget-box .widget-head {
+	padding-bottom: 8px;
+	border-bottom: 1px solid var(--itc-card-border);
+	margin-bottom: 8px;
+}
+.widget .widget-control .btn,
+.widget .widget-control .chart-menu,
+.widget .widget-control .filter-chart {
+	background-color: transparent;
+	border: 1px solid var(--itc-card-border);
+	border-radius: 8px;
+	color: var(--itc-primary-strong);
+	--icon-stroke: var(--itc-primary-strong);
+}
+.widget .widget-control .btn:hover,
+.widget .widget-control .chart-menu:hover,
+.widget .widget-control .filter-chart:hover {
+	background-color: var(--itc-primary-tint);
+	border-color: rgba(0, 139, 177, 0.35);
+}
+
+/* Shortcuts and link cards */
+.widget.shortcut-widget-box .widget-title,
+.widget.shortcut-widget-box .widget-title .ellipsis {
+	color: var(--itc-navy);
+}
+.widget.shortcut-widget-box:hover .widget-title,
+.widget.links-widget-box .link-item:hover,
+.widget.links-widget-box .link-item:hover .link-content {
+	color: var(--itc-primary-strong);
+}
+.widget.links-widget-box .link-item:hover {
+	background-color: var(--itc-primary-tint);
 }
