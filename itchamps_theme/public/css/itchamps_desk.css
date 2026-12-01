@@ -458,3 +458,5 @@ a.itc-stat[href]:hover { border-color: rgba(0, 139, 177, 0.35); box-shadow: var(
 @media (max-width: 640px) { .itc-stats { grid-template-columns: 1fr; } .itc-bar-row { grid-template-columns: minmax(0, 110px) minmax(0, 1fr) 64px; } }
 [data-theme="dark"] .itc-bar-track { background: var(--surface-gray-3, #2a2a2a); }
 [data-theme="dark"] .itc-tone-navy { background: rgba(207, 233, 241, .12); color: #cfe9f1; --icon-stroke: #cfe9f1; }
+/* Give module pages that have the dashboard panel more room (like iiscdemo) */
+body:has(.itc-dash) { --page-max-width: 1320px; }
