@@ -391,3 +391,70 @@ body[data-route^="dashboard-view"] .page-head {
 .widget.links-widget-box .link-item:hover {
 	background-color: var(--itc-primary-tint);
 }
+
+/* ---------- ITChamps module dashboard panel (rendered by js/dashboards) ---------- */
+.itc-dash { display: flex; flex-direction: column; gap: 16px; margin: 4px 0 20px; color: var(--itc-text, #4d4d4f); }
+.layout-main-section.edit-mode .itc-dash { display: none; }
+.itc-loading, .itc-empty { color: var(--text-muted); font-size: var(--text-sm); padding: 12px 4px; }
+.itc-hero, .itc-stat, .itc-card {
+	background: var(--card-bg); border: 1px solid var(--itc-card-border); border-radius: 16px;
+}
+.itc-hero { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 20px 24px; }
+.itc-hero-title { color: var(--itc-navy); font-size: 1.375rem; font-weight: 600; line-height: 1.3; }
+.itc-hero-sub { color: var(--text-muted); font-size: var(--text-sm); margin-top: 4px; }
+.itc-hero-sub b { color: var(--itc-navy); }
+.itc-hero-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.itc-btn {
+	display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 8px;
+	border: 1px solid var(--itc-card-border); background: var(--card-bg); color: var(--itc-navy);
+	font-size: var(--text-sm); font-weight: 500; text-decoration: none !important; --icon-stroke: var(--itc-primary-strong);
+}
+.itc-btn:hover { background: var(--itc-primary-tint); border-color: rgba(0, 139, 177, 0.35); color: var(--itc-navy); }
+.itc-btn-primary { background: var(--itc-primary); border-color: var(--itc-primary); color: #fff; --icon-stroke: #fff; }
+.itc-btn-primary:hover { background: var(--itc-primary-strong); border-color: var(--itc-primary-strong); color: #fff; }
+
+.itc-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.itc-stat { display: flex; flex-direction: column; padding: 18px 20px; text-decoration: none !important; color: inherit; transition: box-shadow .15s ease, border-color .15s ease; }
+a.itc-stat[href]:hover { border-color: rgba(0, 139, 177, 0.35); box-shadow: var(--itc-card-shadow-hover); }
+.itc-stat-top { display: flex; align-items: center; justify-content: space-between; }
+.itc-stat-label { color: var(--text-muted); font-size: var(--text-xs); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+.itc-stat-icon { width: 34px; height: 34px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; }
+.itc-stat-value { display: flex; align-items: center; gap: 10px; color: var(--itc-navy); font-size: 1.875rem; font-weight: 600; line-height: 1.2; margin-top: 10px; }
+.itc-stat-foot { display: flex; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--itc-card-border); font-size: var(--text-sm); color: var(--itc-navy); }
+.itc-stat-value + .itc-stat-foot { margin-top: 14px; }
+.itc-pill { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-size: var(--text-xs); font-weight: 600; }
+
+.itc-tone-teal { background: var(--itc-primary-tint); color: var(--itc-primary-strong); --icon-stroke: var(--itc-primary-strong); }
+.itc-tone-navy { background: #e2e8ee; color: #1b374c; --icon-stroke: #1b374c; }
+.itc-tone-amber { background: var(--bg-orange); color: var(--text-on-orange); --icon-stroke: var(--text-on-orange); }
+.itc-tone-green { background: var(--bg-green); color: var(--text-on-green); --icon-stroke: var(--text-on-green); }
+.itc-tone-red { background: var(--bg-red); color: var(--text-on-red); --icon-stroke: var(--text-on-red); }
+
+.itc-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 16px; }
+.itc-card { padding: 20px 24px; }
+.itc-card-title { color: var(--itc-navy); font-size: var(--text-lg); font-weight: 600; }
+.itc-card-sub { color: var(--text-muted); font-size: var(--text-sm); margin: 2px 0 16px; }
+.itc-bars { display: flex; flex-direction: column; gap: 12px; }
+.itc-bar-row { display: grid; grid-template-columns: minmax(0, 200px) minmax(0, 1fr) 72px; align-items: center; gap: 14px; font-size: var(--text-sm); }
+.itc-bar-label { color: var(--itc-navy); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.itc-bar-track { height: 10px; border-radius: 999px; background: #eef1f4; overflow: hidden; }
+.itc-bar-fill { display: block; height: 100%; border-radius: 999px; background: var(--itc-navy); }
+.itc-bar-fill.alt { background: var(--itc-primary); }
+.itc-bar-val { text-align: right; color: var(--text-muted); font-size: var(--text-xs); }
+.itc-bar-val b { color: var(--itc-navy); font-size: var(--text-sm); }
+.itc-donut-wrap { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+.itc-donut { position: relative; width: 140px; height: 140px; flex-shrink: 0; }
+.itc-donut svg { width: 140px; height: 140px; }
+.itc-donut-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.itc-donut-center b { color: var(--itc-navy); font-size: 1.25rem; }
+.itc-donut-center span { color: var(--text-muted); font-size: var(--text-xs); text-transform: uppercase; letter-spacing: .06em; }
+.itc-legend { flex: 1; min-width: 180px; display: flex; flex-direction: column; gap: 10px; }
+.itc-legend-row { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto 40px; align-items: center; gap: 10px; font-size: var(--text-sm); color: var(--itc-navy); }
+.itc-legend-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.itc-dot { width: 10px; height: 10px; border-radius: 3px; }
+.itc-muted { color: var(--text-muted); font-size: var(--text-xs); text-align: right; }
+
+@media (max-width: 1100px) { .itc-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .itc-grid { grid-template-columns: 1fr; } }
+@media (max-width: 640px) { .itc-stats { grid-template-columns: 1fr; } .itc-bar-row { grid-template-columns: minmax(0, 110px) minmax(0, 1fr) 64px; } }
+[data-theme="dark"] .itc-bar-track { background: var(--surface-gray-3, #2a2a2a); }
+[data-theme="dark"] .itc-tone-navy { background: rgba(207, 233, 241, .12); color: #cfe9f1; --icon-stroke: #cfe9f1; }

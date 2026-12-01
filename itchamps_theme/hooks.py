@@ -7,4 +7,8 @@ app_license = "mit"
 
 # Desk only. Website/portal pages are not affected.
 app_include_css = ["/assets/itchamps_theme/css/itchamps_desk.css"]
-app_include_js = ["/assets/itchamps_theme/js/itchamps_desk.js"]
+app_include_js = [
+	"/assets/itchamps_theme/js/itchamps_desk.js",
+	"/assets/itchamps_theme/js/dashboards/core.js",
+	"/assets/itchamps_theme/js/dashboards/hr_setup.js",
+]
