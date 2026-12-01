@@ -60,6 +60,16 @@
 	--focus-default: 0 0 0 2px rgba(51, 181, 214, 0.45);
 }
 
+/* ---------- Page never scrolls sideways ----------
+   On Windows, scrollbars take real space (~10–17px), which can push the desk a few pixels wider than the
+   window and give every page a horizontal scrollbar. `clip` stops that without creating a new scroll area,
+   so sticky headers keep working. Wide tables/lists still scroll inside their own containers. */
+html,
+body {
+	overflow-x: clip;
+	max-width: 100%;
+}
+
 /* ---------- Buttons ---------- */
 .btn.btn-primary {
 	background-color: var(--itc-primary);
@@ -402,7 +412,6 @@ body.itc-has-dash:not(.full-width) [data-page-route="Workspaces"] .layout-main {
 	margin-right: 0;
 	padding: 0 24px;
 }
-body.itc-has-dash { overflow-x: hidden; }
 
 .itc-dash { display: flex; flex-direction: column; gap: 16px; margin: 8px 0 24px; min-width: 0; }
 .layout-main-section.edit-mode .itc-dash { display: none; }
