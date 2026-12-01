@@ -1,6 +1,6 @@
-// ITChamps module dashboards — shared helpers and renderer.
-// READ-ONLY: only frappe.db.get_list / get_count (GET-style reads, respecting the user's permissions).
-// Never inserts, saves, deletes or changes any record.
+// ITChamps module dashboards — shared helpers, widgets and mounting.
+// READ-ONLY: uses frappe.db.get_list only, so every number respects the logged-in user's permissions.
+// Nothing here inserts, saves, submits or deletes any record.
 (() => {
 	const ITC = (window.itcDash = window.itcDash || { modules: {} });
 
@@ -8,17 +8,22 @@
 	const fmt = (n) => (Number(n) || 0).toLocaleString("en-IN");
 	const pct = (part, whole) => (whole ? Math.round((part / whole) * 100) : 0);
 	const icon = (name) => frappe.utils.icon(name, "sm");
+	const d = (s) => frappe.datetime.str_to_obj(s);
+	const ymd = (dt) => frappe.datetime.obj_to_str(dt).slice(0, 10);
+	ITC.util = { esc, fmt, pct, icon, d, ymd };
 
-	ITC.util = { esc, fmt, pct, icon };
-
-	ITC.today = () => frappe.datetime.str_to_obj(frappe.datetime.get_today());
-	ITC.monthStart = () => frappe.datetime.month_start();
-	ITC.yearStart = () => frappe.datetime.year_start();
+	ITC.COLORS = ["#008bb1", "#1b374c", "#33b5d6", "#b45309", "#15803d", "#87888a", "#0b6a80", "#b91c1c"];
 
 	ITC.list = (doctype, args) => frappe.db.get_list(doctype, { limit: 5000, ...args });
-	ITC.count = (doctype, filters) => frappe.db.count(doctype, { filters });
+	ITC.safeList = async (doctype, args) => {
+		try {
+			return await ITC.list(doctype, args);
+		} catch (e) {
+			return [];
+		}
+	};
 
-	ITC.groupCount = (rows, key, emptyLabel = "Not set") => {
+	ITC.groupCount = (rows, key, emptyLabel = __("Not set")) => {
 		const map = {};
 		rows.forEach((r) => {
 			const k = r[key] || emptyLabel;
@@ -28,90 +33,117 @@
 			.map(([label, value]) => ({ label, value }))
 			.sort((a, b) => b.value - a.value);
 	};
-
 	ITC.topN = (items, n = 7) => {
 		if (items.length <= n + 1) return items;
-		const head = items.slice(0, n);
 		const rest = items.slice(n).reduce((s, i) => s + i.value, 0);
-		return [...head, { label: __("Others"), value: rest }];
+		return [...items.slice(0, n), { label: __("Others"), value: rest }];
 	};
 
-	const PALETTE = ["#1b374c", "#008bb1", "#33b5d6", "#b45309", "#15803d", "#87888a", "#0b6a80", "#b91c1c"];
-	ITC.palette = PALETTE;
+	// Last `n` month buckets, oldest first: [{label:'Jan', start:'2026-01-01', end:'2026-01-31'}]
+	ITC.months = (n = 12) => {
+		const out = [];
+		const now = d(frappe.datetime.get_today());
+		for (let i = n - 1; i >= 0; i--) {
+			const s = new Date(now.getFullYear(), now.getMonth() - i, 1);
+			const e = new Date(now.getFullYear(), now.getMonth() - i + 1, 0);
+			out.push({ label: s.toLocaleDateString("en-IN", { month: "short" }), start: ymd(s), end: ymd(e) });
+		}
+		return out;
+	};
 
-	// ---------- HTML builders ----------
+	// ---------- Widgets (HTML) ----------
+	const greeting = () => {
+		const h = new Date().getHours();
+		return h < 12 ? __("Good morning") : h < 17 ? __("Good afternoon") : __("Good evening");
+	};
+
 	ITC.hero = ({ title, subtitle, actions = [] }) => {
-		const date = ITC.today().toLocaleDateString("en-IN", {
-			weekday: "short", day: "numeric", month: "short", year: "numeric",
+		const first = (frappe.boot.user.first_name || frappe.session.user_fullname || "").split(" ")[0];
+		const date = d(frappe.datetime.get_today()).toLocaleDateString("en-IN", {
+			weekday: "long", day: "numeric", month: "long", year: "numeric",
 		});
 		const btns = actions
-			.map(
-				(a, i) =>
-					`<a class="itc-btn ${i === 0 ? "itc-btn-primary" : ""}" href="${esc(a.route)}">${icon(a.icon || "arrow-right")}<span>${esc(a.label)}</span></a>`
-			)
+			.map((a, i) => `<a class="itc-btn ${i === 0 ? "itc-btn-primary" : ""}" href="${esc(a.route)}">${icon(a.icon || "arrow-right")}<span>${esc(a.label)}</span></a>`)
 			.join("");
-		return `<div class="itc-hero">
-			<div><div class="itc-hero-title">${esc(title)}</div>
-			<div class="itc-hero-sub">${esc(subtitle)} • <b>${esc(date)}</b></div></div>
-			<div class="itc-hero-actions">${btns}</div></div>`;
+		return `<section class="itc-hero">
+			<div class="itc-hero-text">
+				<div class="itc-hero-eyebrow">${esc(greeting())}${first ? `, ${esc(first)}` : ""} · ${esc(date)}</div>
+				<h2 class="itc-hero-title">${esc(title)}</h2>
+				<p class="itc-hero-sub">${esc(subtitle)}</p>
+			</div>
+			<div class="itc-hero-actions">${btns}</div>
+		</section>`;
+	};
+
+	const spark = (values = [], color = "#008bb1") => {
+		if (values.length < 2) return "";
+		const w = 96, h = 32, max = Math.max(...values, 1), min = Math.min(...values, 0);
+		const span = max - min || 1;
+		const pts = values.map((v, i) => `${((i / (values.length - 1)) * w).toFixed(1)},${(h - 2 - ((v - min) / span) * (h - 4)).toFixed(1)}`).join(" ");
+		return `<svg class="itc-spark" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true">
+			<polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></polyline></svg>`;
 	};
 
 	// tone: teal | navy | amber | green | red
-	ITC.stat = ({ label, value, pill, pillTone = "teal", icon: ic = "bar-chart", tone = "teal", footLabel, footValue, route }) => `
-		<a class="itc-stat" ${route ? `href="${esc(route)}"` : ""}>
-			<div class="itc-stat-top"><span class="itc-stat-label">${esc(label)}</span>
-			<span class="itc-stat-icon itc-tone-${tone}">${icon(ic)}</span></div>
-			<div class="itc-stat-value">${fmt(value)}${pill ? `<span class="itc-pill itc-tone-${pillTone}">${esc(pill)}</span>` : ""}</div>
-			${footLabel ? `<div class="itc-stat-foot"><span>${esc(footLabel)}</span><b>${footValue != null ? esc(footValue) : ""}</b></div>` : ""}
+	ITC.kpi = ({ label, value, suffix = "", hint, hintTone = "muted", icon: ic = "bar-chart", tone = "teal", trend, route }) => `
+		<a class="itc-kpi" ${route ? `href="${esc(route)}"` : ""}>
+			<div class="itc-kpi-head"><span class="itc-kpi-icon itc-tone-${tone}">${icon(ic)}</span><span class="itc-kpi-label">${esc(label)}</span></div>
+			<div class="itc-kpi-body">
+				<div><div class="itc-kpi-value">${typeof value === "number" ? fmt(value) : esc(value)}<small>${esc(suffix)}</small></div>
+				${hint ? `<div class="itc-kpi-hint itc-text-${hintTone}">${esc(hint)}</div>` : ""}</div>
+				${spark(trend, tone === "amber" ? "#b45309" : tone === "navy" ? "#1b374c" : tone === "green" ? "#15803d" : "#008bb1")}
+			</div>
 		</a>`;
 
-	ITC.bars = ({ title, subtitle, items, total }) => {
+	ITC.card = ({ title, subtitle, body, link, cls = "" }) => `
+		<section class="itc-card ${cls}">
+			<header class="itc-card-head"><div><h3>${esc(title)}</h3>${subtitle ? `<p>${esc(subtitle)}</p>` : ""}</div>
+			${link ? `<a class="itc-card-link" href="${esc(link.route)}">${esc(link.label)} ${icon("chevron-right")}</a>` : ""}</header>
+			<div class="itc-card-body">${body}</div>
+		</section>`;
+
+	ITC.chartSlot = (id, height = 240) => `<div class="itc-chart" data-chart="${esc(id)}" style="height:${height}px"></div>`;
+
+	ITC.bars = (items, total) => {
+		if (!items.length) return ITC.empty(__("No records to show yet"));
 		const max = Math.max(1, ...items.map((i) => i.value));
-		const rows = items.length
-			? items
-					.map(
-						(i, idx) => `<div class="itc-bar-row">
+		return `<div class="itc-bars">${items
+			.map((i, idx) => `<div class="itc-bar-row">
 				<span class="itc-bar-label" title="${esc(i.label)}">${esc(i.label)}</span>
-				<span class="itc-bar-track"><span class="itc-bar-fill ${idx % 2 ? "alt" : ""}" style="width:${(i.value / max) * 100}%"></span></span>
-				<span class="itc-bar-val"><b>${fmt(i.value)}</b> ${pct(i.value, total)}%</span></div>`
-					)
-					.join("")
-			: `<div class="itc-empty">${__("No records to show yet")}</div>`;
-		return `<div class="itc-card"><div class="itc-card-title">${esc(title)}</div>
-			<div class="itc-card-sub">${esc(subtitle)}</div><div class="itc-bars">${rows}</div></div>`;
+				<span class="itc-bar-track"><span class="itc-bar-fill" style="width:${(i.value / max) * 100}%;background:${ITC.COLORS[idx % 2]}"></span></span>
+				<span class="itc-bar-val"><b>${fmt(i.value)}</b><small>${pct(i.value, total)}%</small></span></div>`)
+			.join("")}</div>`;
 	};
 
-	ITC.donut = ({ title, subtitle, items, centerLabel = __("Total") }) => {
+	ITC.split = (items) => {
 		const total = items.reduce((s, i) => s + i.value, 0);
-		const r = 52, c = 2 * Math.PI * r;
-		let offset = 0;
-		const arcs = total
-			? items
-					.map((i, idx) => {
-						const len = (i.value / total) * c;
-						const seg = `<circle r="${r}" cx="70" cy="70" fill="none" stroke="${PALETTE[idx % PALETTE.length]}" stroke-width="20"
-							stroke-dasharray="${len} ${c - len}" stroke-dashoffset="${-offset}"></circle>`;
-						offset += len;
-						return seg;
-					})
-					.join("")
-			: `<circle r="${r}" cx="70" cy="70" fill="none" stroke="#e5e7eb" stroke-width="20"></circle>`;
-		const legend = items
-			.map(
-				(i, idx) => `<div class="itc-legend-row"><span class="itc-dot" style="background:${PALETTE[idx % PALETTE.length]}"></span>
-				<span class="itc-legend-label">${esc(i.label)}</span><b>${fmt(i.value)}</b><span class="itc-muted">${pct(i.value, total)}%</span></div>`
-			)
-			.join("");
-		return `<div class="itc-card"><div class="itc-card-title">${esc(title)}</div><div class="itc-card-sub">${esc(subtitle)}</div>
-			<div class="itc-donut-wrap"><div class="itc-donut"><svg viewBox="0 0 140 140" role="img" aria-label="${esc(title)}">
-			<g transform="rotate(-90 70 70)">${arcs}</g></svg>
-			<div class="itc-donut-center"><b>${fmt(total)}</b><span>${esc(centerLabel)}</span></div></div>
-			<div class="itc-legend">${legend || `<div class="itc-empty">${__("No records to show yet")}</div>`}</div></div></div>`;
+		if (!total) return "";
+		return `<div class="itc-split">${items.map((i, idx) => `<span style="width:${(i.value / total) * 100}%;background:${ITC.COLORS[idx % ITC.COLORS.length]}" title="${esc(i.label)}: ${fmt(i.value)}"></span>`).join("")}</div>
+			<div class="itc-split-legend">${items.map((i, idx) => `<span><i style="background:${ITC.COLORS[idx % ITC.COLORS.length]}"></i>${esc(i.label)} <b>${fmt(i.value)}</b></span>`).join("")}</div>`;
+	};
+
+	const initials = (name) => (name || "?").split(" ").filter(Boolean).slice(0, 2).map((p) => p[0]).join("").toUpperCase();
+	ITC.person = ({ name, image, meta, badge, badgeTone = "teal", route }) => `
+		<a class="itc-person" ${route ? `href="${esc(route)}"` : ""}>
+			${image ? `<img class="itc-avatar" src="${esc(image)}" alt="" width="34" height="34">` : `<span class="itc-avatar">${esc(initials(name))}</span>`}
+			<span class="itc-person-text"><b>${esc(name)}</b><small>${esc(meta || "")}</small></span>
+			${badge ? `<span class="itc-badge itc-tone-${badgeTone}">${esc(badge)}</span>` : ""}
+		</a>`;
+
+	ITC.empty = (text) => `<div class="itc-empty">${icon("inbox")}<span>${esc(text)}</span></div>`;
+
+	ITC.mountChart = (panel, id, options) => {
+		const el = panel.querySelector(`[data-chart="${CSS.escape(id)}"]`);
+		if (!el) return;
+		try {
+			new frappe.Chart(el, { height: parseInt(el.style.height, 10) || 240, colors: ITC.COLORS, animate: false, ...options });
+		} catch (e) {
+			el.innerHTML = ITC.empty(__("Chart unavailable"));
+		}
 	};
 
 	// ---------- Mounting ----------
 	let renderToken = 0;
-
 	const currentModule = () => {
 		const route = frappe.get_route() || [];
 		if (route[0] !== "Workspaces") return null;
@@ -120,42 +152,38 @@
 	};
 
 	const mount = async () => {
-		document.querySelectorAll(".itc-dash").forEach((el) => {
-			if (el.dataset.module !== currentModule()) el.remove();
-		});
 		const name = currentModule();
+		document.querySelectorAll(".itc-dash").forEach((el) => el.dataset.module !== name && el.remove());
+		document.body.classList.toggle("itc-has-dash", !!name);
 		if (!name) return;
 		const host = document.querySelector(".layout-main-section .editor-js-container");
-		if (!host || host.parentElement.querySelector(`.itc-dash[data-module="${CSS.escape(name)}"]`)) return;
+		if (!host || host.parentElement.querySelector(".itc-dash")) return;
 
 		const panel = document.createElement("div");
 		panel.className = "itc-dash";
 		panel.dataset.module = name;
-		panel.innerHTML = `<div class="itc-loading">${__("Loading dashboard…")}</div>`;
+		panel.innerHTML = `<div class="itc-skeleton"></div>`;
 		host.parentElement.insertBefore(panel, host);
 
 		const token = ++renderToken;
 		try {
-			const html = await ITC.modules[name]();
-			if (token === renderToken && panel.isConnected) panel.innerHTML = html;
+			const out = await ITC.modules[name]();
+			if (token !== renderToken || !panel.isConnected) return;
+			panel.innerHTML = out.html;
+			(out.charts || []).forEach((c) => ITC.mountChart(panel, c.id, c.options));
 		} catch (e) {
 			console.warn("[itchamps_theme] dashboard skipped:", e);
 			panel.remove();
 		}
 	};
 
-	let scheduled = false;
+	let timer = null;
 	const schedule = () => {
-		if (scheduled) return;
-		scheduled = true;
-		setTimeout(() => {
-			scheduled = false;
-			mount();
-		}, 150);
+		clearTimeout(timer);
+		timer = setTimeout(mount, 150);
 	};
-
 	$(document).on("page-change", schedule);
-	frappe.router && frappe.router.on && frappe.router.on("change", schedule);
+	if (frappe.router && frappe.router.on) frappe.router.on("change", schedule);
 	new MutationObserver(() => {
 		if (currentModule() && !document.querySelector(".itc-dash")) schedule();
 	}).observe(document.body, { childList: true, subtree: true });
