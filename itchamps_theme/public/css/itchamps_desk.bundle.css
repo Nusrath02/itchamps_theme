@@ -99,10 +99,9 @@
 	color: #ffffff;
 }
 
-/* Links inside forms and the shared link utility */
-.text-ink-blue-link,
-.form-section a:not(.btn),
-.frappe-control a:not(.btn) {
+/* Links: only Frappe's own link-colour utility. Read-only link fields in forms
+   keep Frappe's colour so they all match (an earlier rule made some teal). */
+.text-ink-blue-link {
 	color: var(--itc-primary-strong);
 }
 

@@ -18,6 +18,14 @@ const ICONS = {
 	arrow: '<path d="M5 12h14M12 5l7 7-7 7"/>',
 	report: '<path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/>',
 	settings: '<circle cx="12" cy="12" r="3"/><path d="M12 1v3M12 20v3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M1 12h3M20 12h3M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12"/>',
+	users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+	calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+	logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/>',
+	sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
+	cake: '<path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8"/><path d="M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1"/><path d="M2 21h20M7 8v3M12 8v3M17 8v3"/>',
+	award: '<circle cx="12" cy="8" r="6"/><path d="M15.48 12.89 17 22l-5-3-5 3 1.52-9.11"/>',
+	bell: '<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>',
+	search: '<circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>',
 	plane: '<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>',
 };
 
@@ -225,10 +233,25 @@ const itcDash = {
 		if (cfg.type === "bar") cfg.barOptions = { stacked: opts.stacked ? 1 : 0, spaceRatio: 0.45 };
 		if (opts.money) cfg.tooltipOptions = { formatTooltipY: (v) => format_currency(v, data.currency) };
 		try {
-			new frappe.Chart(el, cfg);
+			// v16: frappe.ui.chart (returns a handle with destroy); older: frappe.Chart
+			const chart = frappe.ui && frappe.ui.chart ? frappe.ui.chart(el, cfg) : new frappe.Chart(el, cfg);
+			(root._itcCharts = root._itcCharts || []).push(chart);
 		} catch (e) {
 			el.innerHTML = this.h.empty(__("Could not draw this chart."));
 		}
+	},
+
+	// Stop charts listening for resizes before their elements are removed
+	// (otherwise frappe-charts throws "removeChild … not a child" later).
+	destroyCharts(root) {
+		(root && root._itcCharts ? root._itcCharts : []).forEach((c) => {
+			try {
+				if (c && typeof c.destroy === "function") c.destroy();
+			} catch (e) {
+				/* already gone */
+			}
+		});
+		if (root) root._itcCharts = [];
 	},
 
 	// ---------- shared blocks ----------
@@ -310,15 +333,19 @@ const itcDash = {
 		return !!(frappe.workspace && frappe.workspace.is_read_only === false);
 	},
 
+	// Module dashboards only — the /desk home (.itc-home) lives on its own page
 	unmountAll() {
-		document.querySelectorAll(".itc-mod").forEach((e) => e.remove());
+		document.querySelectorAll(".itc-mod:not(.itc-home)").forEach((e) => {
+			this.destroyCharts(e);
+			e.remove();
+		});
 		document.body.classList.remove("itc-has-dash");
 	},
 
 	render() {
 		const t = this.currentTarget();
 		if (!t) {
-			if (document.querySelector(".itc-mod")) this.unmountAll();
+			if (document.querySelector(".itc-mod:not(.itc-home)")) this.unmountAll();
 			return;
 		}
 		const { cfg, key, container } = t;
@@ -365,6 +392,7 @@ const itcDash = {
 			.then((r) => {
 				const d = r && r.message;
 				if (!d || !document.body.contains(root)) return;
+				this.destroyCharts(root); // 6 ↔ 12 months reload
 				root.querySelector(".itc-mod-body").innerHTML = cfg.layout(d, this.h, this);
 				if (cfg.charts) cfg.charts(root, d, this);
 			})
@@ -424,6 +452,8 @@ const itcDash = {
 		} catch (e) {
 			console.error("[itchamps_theme] dashboard render failed", e);
 		}
+		// the /desk HR home (home.js) uses the same watcher
+		if (window.itcHome) window.itcHome.safeRender();
 	},
 
 	// One debounced check after route changes and DOM changes. No timers

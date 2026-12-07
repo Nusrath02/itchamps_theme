@@ -28,17 +28,27 @@ def existing_fields(doctype, wanted):
 	return [f for f in wanted if f in STANDARD_FIELDS or meta.has_field(f)]
 
 
+def filters_ok(doctype, filters):
+	"""All filter fields exist on this site. If one is missing the query is skipped
+	(the UI shows "—") instead of failing or silently counting the wrong thing."""
+	meta = frappe.get_meta(doctype)
+	return all(f in STANDARD_FIELDS or meta.has_field(f) for f in (filters or {}))
+
+
 def count(doctype, filters):
 	"""Number of documents the current user may read (None = no access)."""
-	if not can_read(doctype):
+	if not can_read(doctype) or not filters_ok(doctype, filters):
 		return None
 	return len(frappe.get_list(doctype, filters=filters, pluck="name", limit_page_length=0))
 
 
 def rows(doctype, filters, fields, order_by="creation desc", limit=0):
 	"""Rows the current user may read (None = no access)."""
-	if not can_read(doctype):
+	if not can_read(doctype) or not filters_ok(doctype, filters):
 		return None
+	order_field = (order_by or "").split()[0] if order_by else ""
+	if order_field and not (order_field in STANDARD_FIELDS or frappe.get_meta(doctype).has_field(order_field)):
+		order_by = "creation desc"
 	return frappe.get_list(
 		doctype,
 		filters=filters,
@@ -135,6 +145,25 @@ def monthly(rs, starts, date_field, value_field=None):
 		if i is not None:
 			vals[i] += flt(r.get(value_field)) if value_field else 1
 	return [round(v, 2) for v in vals]
+
+
+TENURE_BANDS = [(0, 1, "< 1 yr"), (1, 3, "1–3 yrs"), (3, 5, "3–5 yrs"), (5, 10, "5–10 yrs"), (10, 99, "10+ yrs")]
+
+
+def tenure_bands(employees, now):
+	"""Active employees per service band, from date_of_joining."""
+	from frappe.utils import date_diff
+
+	bands = {label: 0 for _lo, _hi, label in TENURE_BANDS}
+	for e in employees or []:
+		if not e.get("date_of_joining"):
+			continue
+		years = date_diff(now, e.date_of_joining) / 365.25
+		for lo, hi, label in TENURE_BANDS:
+			if lo <= years < hi:
+				bands[label] += 1
+				break
+	return {"labels": [_(k) for k in bands], "values": list(bands.values())}
 
 
 def company_currency():

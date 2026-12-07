@@ -13,6 +13,19 @@
 	display: none;
 }
 
+/* /desk: the HR home replaces Frappe's app-icon grid; Frappe's top bar stays.
+   The icons stay in the page (hidden) so the Apps card can open their folders. */
+.desktop-wrapper:has(> .itc-home) > .desktop-container {
+	display: none !important;
+}
+.desktop-wrapper > .itc-home {
+	width: 100%;
+	max-width: 1400px;
+	margin: 12px auto 32px;
+	padding: 0 24px;
+	box-sizing: border-box;
+}
+
 /* Use the full width next to the sidebar on dashboard pages */
 body.itc-has-dash [data-page-route="Workspaces"] .layout-main,
 body.itc-has-dash #page-Workspaces .layout-main {
@@ -597,9 +610,114 @@ body.itc-has-dash #page-Workspaces .layout-main {
 	color: var(--itc-primary-strong);
 }
 
+/* ---------- Home extras ---------- */
+.itc-kpis-5 {
+	grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.itc-stack {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	min-width: 0;
+}
+.itc-kpi-small {
+	color: var(--text-muted);
+	font-size: var(--text-sm);
+	font-weight: 500;
+}
+.itc-hero-title .itc-chip {
+	vertical-align: middle;
+	margin-left: 6px;
+}
+
+/* Apps card (opens Frappe's own app folders) */
+.itc-app-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+	gap: 8px;
+}
+.itc-app-tile {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 8px;
+	padding: 12px 6px;
+	border: 1px solid transparent;
+	border-radius: 12px;
+	background: transparent;
+	cursor: pointer;
+	min-width: 0;
+}
+.itc-app-tile:hover,
+.itc-app-tile:focus-visible {
+	background: var(--itc-primary-tint);
+	border-color: var(--itc-card-hover-border);
+	outline: none;
+}
+.itc-app-icon {
+	width: 44px;
+	height: 44px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+}
+.itc-app-icon > img,
+.itc-app-icon > svg {
+	width: 44px;
+	height: 44px;
+	border-radius: 12px;
+}
+.itc-app-name {
+	color: var(--itc-navy);
+	font-size: var(--text-sm);
+	font-weight: 500;
+	max-width: 100%;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+/* Latest notice */
+.itc-notice {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	background: linear-gradient(160deg, #0a8a9f, #16b6cf);
+	border-color: transparent;
+	color: #ffffff;
+}
+.itc-notice-label {
+	font-size: var(--text-xs);
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	opacity: 0.85;
+}
+.itc-notice h4 {
+	color: #ffffff;
+	font-size: var(--text-lg);
+	font-weight: 600;
+	margin: 0;
+}
+.itc-notice p {
+	color: rgba(255, 255, 255, 0.9);
+	font-size: var(--text-sm);
+	margin: 0;
+}
+.itc-notice .itc-btn {
+	align-self: flex-start;
+	margin-top: auto;
+}
+
 /* ---------- Responsive ---------- */
+@media (max-width: 1400px) {
+	.itc-kpis-5 {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+}
 @media (max-width: 1200px) {
-	.itc-kpis {
+	.itc-kpis,
+	.itc-kpis-5 {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 	}
 	.itc-grid-2-1 {
@@ -608,6 +726,7 @@ body.itc-has-dash #page-Workspaces .layout-main {
 }
 @media (max-width: 640px) {
 	.itc-kpis,
+	.itc-kpis-5,
 	.itc-grid-2 {
 		grid-template-columns: 1fr;
 	}

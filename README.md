@@ -23,7 +23,15 @@ and one read-only Python file per module in `itchamps_theme/dashboards/`.
 On a module's Home page (`/desk/<module>`) the dashboard replaces Frappe's workspace content;
 workspace Edit mode shows Frappe's content again.
 
-Built so far: **Expenses** (`/desk/expenses`).
+Built: HR Setup, Shift & Attendance, Leaves, Expenses, Performance, Tenure,
+Recruitment, Tax & Benefits — plus an HR home on `/desk` in place of Frappe's app icons
+(Frappe's top bar stays; an "Apps" card opens Frappe's own app folders).
+
+## Chart colours
+
+`public/js/dashboards/theme.js` returns the ITChamps palette from
+`frappe.utils.get_chart_palette()`, so every Desk chart that sets no colours of its
+own (workspace, dashboard and report charts) uses ITChamps colours.
 
 ## Rules
 
