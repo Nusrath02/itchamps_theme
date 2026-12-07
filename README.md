@@ -16,6 +16,15 @@ One stylesheet, `itchamps_theme/public/css/itchamps_desk.bundle.css`:
 
 Fonts and layout are Frappe's own.
 
+## Module dashboards
+
+Shared engine `public/js/dashboards/core.js`, one JS file per module in `public/js/dashboards/`
+and one read-only Python file per module in `itchamps_theme/dashboards/`.
+On a module's Home page (`/desk/<module>`) the dashboard replaces Frappe's workspace content;
+workspace Edit mode shows Frappe's content again.
+
+Built so far: **Expenses** (`/desk/expenses`).
+
 ## Rules
 
 - UI only: the app never creates, edits, submits or deletes any document.
