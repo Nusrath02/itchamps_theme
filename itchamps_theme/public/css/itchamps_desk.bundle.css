@@ -27,8 +27,14 @@
 	--itc-card-border: #e5e7eb;
 	--itc-card-hover-border: rgba(0, 139, 177, 0.35);
 	--itc-card-shadow-hover: 0 4px 12px rgba(0, 139, 177, 0.08);
-	--itc-menu-hover-bg: var(--itc-primary);
-	--itc-menu-hover-ink: #ffffff;
+	/* dropdowns: light blue panel, see-through teal hover */
+	--itc-menu-bg: #f2f9fc;
+	--itc-menu-border: #cfe7f0;
+	--itc-menu-ink: #1b374c;
+	--itc-menu-icon: #3f6f82;
+	--itc-menu-hover-bg: rgba(0, 139, 177, 0.16);
+	--itc-menu-hover-ink: #0b5f78;
+	--itc-menu-checked-bg: rgba(0, 139, 177, 0.1);
 
 	/* Frappe's own accent variables (legacy.css / colors.css) */
 	--primary: var(--itc-primary);
@@ -57,6 +63,13 @@
 	--itc-card-border: var(--border-color);
 	--itc-card-hover-border: rgba(51, 181, 214, 0.45);
 	--itc-card-shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.3);
+	--itc-menu-bg: #13252f;
+	--itc-menu-border: rgba(51, 181, 214, 0.25);
+	--itc-menu-ink: #d6ecf3;
+	--itc-menu-icon: #8fc3d4;
+	--itc-menu-hover-bg: rgba(51, 181, 214, 0.22);
+	--itc-menu-hover-ink: #e6f6fb;
+	--itc-menu-checked-bg: rgba(51, 181, 214, 0.14);
 
 	--primary: var(--itc-primary);
 	--primary-color: var(--itc-primary);
@@ -330,9 +343,24 @@ input[type="radio"]:checked:before {
 }
 
 /* ---------- 7. Dropdown menus ----------
-   Menus keep Frappe's surface; the highlighted row turns ITChamps teal with white text. */
+   Every dropdown on the Desk: light blue panel, see-through teal hover
+   (like the sidebar hover), dark-teal text. Red (delete/logout) rows keep red. */
 
-/* 7a. Espresso menus (.es-menu): user menu, sidebar header menu, v16 "…" menus */
+/* 7a. Espresso menus (.es-menu): avatar menu, sidebar header menu, v16 "…" menus */
+.es-menu {
+	background: var(--itc-menu-bg);
+	box-shadow: 0 0 0 1px var(--itc-menu-border), var(--elevation-2xl);
+}
+.es-menu__item {
+	color: var(--itc-menu-ink);
+}
+.es-menu__item:hover {
+	color: var(--itc-menu-ink);
+}
+.es-menu__item > svg,
+.es-menu__item .es-menu__chevron {
+	color: var(--itc-menu-icon);
+}
 .es-menu__item[data-highlighted],
 .es-menu__item[data-state="open"],
 .es-menu__item[data-state="checked"][data-highlighted] {
@@ -340,23 +368,36 @@ input[type="radio"]:checked:before {
 	color: var(--itc-menu-hover-ink);
 }
 .es-menu__item[data-highlighted] > svg,
-.es-menu__item[data-highlighted] .es-menu__shortcut,
-.es-menu__item[data-highlighted] .es-menu__shortcut kbd,
 .es-menu__item[data-highlighted] .es-menu__chevron,
 .es-menu__item[data-highlighted] .es-menu__description {
 	color: var(--itc-menu-hover-ink);
 }
 .es-menu__item[data-state="checked"] {
-	background: var(--itc-primary-tint);
-	color: var(--itc-primary-strong);
+	background: var(--itc-menu-checked-bg);
+	color: var(--itc-menu-hover-ink);
 }
-/* Red (delete) rows keep their red highlight */
+.es-menu__group + .es-menu__group,
+.es-menu__separator {
+	border-color: var(--itc-menu-border);
+}
+.es-menu__item[data-theme="red"],
+.es-menu__item[data-theme="red"]:hover,
+.es-menu__item[data-theme="red"] > svg {
+	color: var(--ink-red-6);
+}
 .es-menu__item[data-theme="red"][data-highlighted] {
-	background: var(--surface-red-3);
+	background: rgba(220, 38, 38, 0.1);
 	color: var(--ink-red-6);
 }
 
-/* 7b. Bootstrap menus (.dropdown-menu): list / form action menus */
+/* 7b. Bootstrap menus (.dropdown-menu): list / form Actions, Menu, etc. */
+.dropdown-menu {
+	background-color: var(--itc-menu-bg);
+	border-color: var(--itc-menu-border);
+}
+.dropdown-menu .dropdown-item {
+	color: var(--itc-menu-ink);
+}
 .dropdown-menu .dropdown-item:hover,
 .dropdown-menu .dropdown-item:focus,
 .dropdown-menu .dropdown-item.active,
@@ -370,8 +411,16 @@ input[type="radio"]:checked:before {
 .dropdown-menu .dropdown-item.active * {
 	color: inherit;
 }
+.dropdown-menu .dropdown-divider {
+	border-color: var(--itc-menu-border);
+}
 
 /* 7c. Autocomplete lists (.awesomplete): link fields, filters, Ctrl+K results */
+.awesomplete > [role="listbox"] {
+	background-color: var(--itc-menu-bg);
+	border-color: var(--itc-menu-border);
+	color: var(--itc-menu-ink);
+}
 .awesomplete > [role="listbox"] > li:hover,
 .awesomplete > [role="listbox"] > li[aria-selected="true"],
 .awesomplete > [role="listbox"] > [role="option"]:hover,
@@ -386,12 +435,8 @@ input[type="radio"]:checked:before {
 	color: inherit;
 }
 .awesomplete > [role="listbox"] mark {
-	background-color: var(--itc-primary-tint-2);
+	background-color: rgba(0, 139, 177, 0.18);
 	color: inherit;
-}
-.awesomplete > [role="listbox"] > li[aria-selected="true"] mark,
-.awesomplete > [role="listbox"] > li:hover mark {
-	background-color: rgba(255, 255, 255, 0.25);
 }
 
 /* 7d. Native <select> popups (Chrome / Edge 135+; other browsers keep the OS list).
@@ -407,14 +452,15 @@ input[type="radio"]:checked:before {
 	select.form-control:not([multiple])::picker(select) {
 		margin-top: 4px;
 		padding: 6px;
-		border: 1px solid var(--itc-card-border);
+		border: 1px solid var(--itc-menu-border);
 		border-radius: 10px;
-		background: var(--card-bg, #ffffff);
+		background: var(--itc-menu-bg);
 		box-shadow: 0 12px 28px rgba(16, 24, 40, 0.14);
 	}
 	select.form-control:not([multiple]) option {
 		padding: 8px 12px;
 		border-radius: 7px;
+		color: var(--itc-menu-ink);
 	}
 	select.form-control:not([multiple]) option:hover,
 	select.form-control:not([multiple]) option:focus-visible {
@@ -423,13 +469,12 @@ input[type="radio"]:checked:before {
 		outline: none;
 	}
 	select.form-control:not([multiple]) option:checked {
-		background: var(--itc-primary-tint);
-		color: var(--itc-primary-strong);
+		background: var(--itc-menu-checked-bg);
+		color: var(--itc-menu-hover-ink);
 		font-weight: 600;
 	}
 	select.form-control:not([multiple]) option:checked:hover {
 		background: var(--itc-menu-hover-bg);
-		color: var(--itc-menu-hover-ink);
 	}
 	select.form-control:not([multiple]) option::checkmark {
 		display: none;
@@ -446,6 +491,7 @@ input[type="radio"]:checked:before {
 }
 .modal-content:has(.navbar-modal-wrapper) {
 	border-top: 3px solid var(--itc-primary);
+	background-color: var(--itc-menu-bg);
 }
 /* Key caps in the footer (↑ ↓ ↵ Ctrl+K) */
 .modal-content:has(.navbar-modal-wrapper) .cool-awesomebar-modal-footer .help-item {
