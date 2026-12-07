@@ -1,12 +1,26 @@
 // =====================================================================
 // HR home on /desk  (server: itchamps_theme/dashboards/home.py)
-// Shown in place of Frappe's app-icon grid. Frappe's own top bar on /desk
-// (title, search, avatar) stays. An "Apps" card opens Frappe's own app
-// folders, so every app is still one click away. Read-only.
+// Replaces Frappe's Apps screen with a full HR desk: module sidebar built
+// from frappe.boot.app_data (same modules as the v16 dock), top bar,
+// greeting, KPI cards, charts, approval overview, pending queue,
+// holidays, celebrations and the latest notice.
+// Frappe's icon grid comes back in its own icon Edit mode.
+// Read-only: every click only opens a list, form, module or new form.
 // =====================================================================
+
+const ITC_LOGO = "/files/ITChamps_logo.png";
+
+// sidebar badge = pending requests of these doctypes
+const ITC_BADGES = {
+	Leaves: ["Leave Application"],
+	Expenses: ["Expense Claim"],
+	"Shift & Attendance": ["Attendance Request", "Shift Request"],
+};
 
 const itcHome = {
 	method: "itchamps_theme.dashboards.home.get_dashboard",
+	mix: "workforce",
+	data: null,
 
 	// /desk only. Uses the URL: the route can lag behind the DOM on this page.
 	wrapper() {
@@ -27,18 +41,110 @@ const itcHome = {
 		return __("Employee");
 	},
 
-	// App tiles read from Frappe's own icons on this page
-	apps(wrapper) {
-		return [...wrapper.querySelectorAll(".desktop-container .desktop-icon")]
-			.map((el, i) => {
-				const title = (el.querySelector(".icon-title") || {}).textContent || "";
-				const img = el.querySelector("img, svg");
-				return { i, title: title.trim(), icon: img ? img.outerHTML : "" };
-			})
-			.filter((a) => a.title);
+	// ---------------- sidebar ----------------
+	apps() {
+		const order = { hrms: 0, erpnext: 1, frappe: 2 };
+		const sidebars = frappe.boot.module_sidebars || {};
+		return (frappe.boot.app_data || [])
+			.filter((a) => a.on_apps_screen && (a.dock || []).length)
+			.sort((a, b) => (order[a.app_name] ?? 9) - (order[b.app_name] ?? 9))
+			.map((a) => ({
+				name: a.app_name,
+				title: a.app_title,
+				modules: a.dock.filter((d) => d.link_type !== "Sidebar" || sidebars[d.link_to]),
+			}))
+			.filter((a) => a.modules.length);
 	},
 
-	layout(wrapper) {
+	// Same target as the dock: the module sidebar's first link
+	openModule(type, to, url) {
+		if (type === "URL" && url) return (window.location.href = url);
+		const sb = (frappe.boot.module_sidebars || {})[to];
+		const first = sb && (sb.items || []).find((i) => i.type === "Link");
+		if (first && first.link_type === "Workspace") return frappe.set_route("Workspaces", first.link_to);
+		if (first && first.link_type === "DocType") return frappe.set_route("List", first.link_to);
+		if (first && first.link_type === "Report") return frappe.set_route("query-report", first.link_to);
+		if (first && first.link_type === "Page") return frappe.set_route(first.link_to);
+		frappe.set_route(frappe.router.slug(to));
+	},
+
+	sidebar() {
+		const h = itcDash.h;
+		const ver = ((frappe.boot.versions && frappe.boot.versions.frappe) || "").split(".")[0];
+		const groups = this.apps()
+			.map((a, idx) => {
+				const isHr = a.name === "hrms";
+				const items = a.modules
+					.map(
+						(m) => `
+						<button class="itc-side-item" data-module="${h.esc(m.link_to)}" data-type="${h.esc(m.link_type)}" data-url="${h.esc(m.url || "")}">
+							<span class="itc-side-icon">${frappe.utils.icon(m.icon || "folder-normal", "md")}</span>
+							<span class="itc-side-label">${h.esc(__(m.title))}</span>
+							<span class="itc-side-badge" data-badge="${h.esc(m.link_to)}"></span>
+						</button>`
+					)
+					.join("");
+				return `
+					<div class="itc-side-group ${idx === 0 ? "open" : ""} ${isHr ? "is-primary" : ""}">
+						<button class="itc-side-group-head" data-toggle-group>
+							<span>${h.esc(isHr ? __(a.title) : __("{0} Modules", [__(a.title)]))}</span>
+							${isHr ? "" : `<span class="itc-side-chevron">${h.svg("chevron", 14)}</span>`}
+						</button>
+						<div class="itc-side-items">${items}</div>
+					</div>`;
+			})
+			.join("");
+		const fullName = frappe.session.user_fullname || frappe.session.user;
+		return `
+			<aside class="itc-side">
+				<div class="itc-side-brand">
+					<span class="itc-side-logo"><img src="${ITC_LOGO}" alt="ITChamps"></span>
+					<span class="itc-side-brand-sub">${__("HR & ERP Desk")} ${ver ? `<span class="itc-side-ver">v${h.esc(ver)}</span>` : ""}</span>
+				</div>
+				<div class="itc-side-scroll">
+					<div class="itc-side-section">${__("My Work")}</div>
+					<button class="itc-side-item active" data-home>
+						<span class="itc-side-icon">${h.svg("grid", 16)}</span>
+						<span class="itc-side-label">${__("Dashboard")}</span>
+					</button>
+					${groups}
+				</div>
+				<div class="itc-side-user">
+					<button class="itc-side-user-main" data-my-settings title="${__("My Settings")}">
+						<span class="itc-side-avatar">${h.esc(h.initials(fullName))}<i></i></span>
+						<span class="itc-side-user-text">
+							<span class="itc-side-user-name">${h.esc(fullName)}</span>
+							<span class="itc-side-user-role">${h.esc(this.role())}</span>
+						</span>
+					</button>
+					<button class="itc-side-logout" data-logout title="${__("Logout")}">${h.svg("logout", 16)}</button>
+				</div>
+			</aside>`;
+	},
+
+	// ---------------- top bar ----------------
+	topbar() {
+		const h = itcDash.h;
+		return `
+			<header class="itc-topbar">
+				<button class="itc-search" data-search>
+					${h.svg("search", 16)}
+					<span>${__("Search employees, leaves, expenses…")}</span>
+					<kbd>Ctrl K</kbd>
+				</button>
+				<div class="itc-topbar-right">
+					<div class="itc-seg" role="group" aria-label="${__("Period")}">
+						<button data-months="6" class="${itcDash.months === 6 ? "active" : ""}">${__("Last 6 Months")}</button>
+						<button data-months="12" class="${itcDash.months === 12 ? "active" : ""}">${__("Last 12 Months")}</button>
+					</div>
+					<button class="itc-icon-btn" data-notifications title="${__("Notifications")}">${h.svg("bell", 18)}</button>
+					<a class="itc-icon-btn" href="https://docs.frappe.io/hr" target="_blank" rel="noopener" title="${__("Help")}">${h.svg("help", 18)}</a>
+				</div>
+			</header>`;
+	},
+
+	// ---------------- main ----------------
+	hero() {
 		const h = itcDash.h;
 		const name = (frappe.boot.user && frappe.boot.user.first_name) || frappe.session.user_fullname || "";
 		const actions = [
@@ -48,123 +154,180 @@ const itcHome = {
 			{ doctype: "Expense Claim", label: __("Expense Claim"), icon: "file" },
 		]
 			.filter((a) => frappe.model.can_create(a.doctype))
-			.map(
-				(a) => `<button class="itc-btn ${a.primary ? "itc-btn-primary" : ""}" data-new="${h.esc(a.doctype)}">${h.svg(a.icon, 15)}${h.esc(a.label)}</button>`
-			)
+			.map((a) => `<button class="itc-btn ${a.primary ? "itc-btn-dark" : ""}" data-new="${h.esc(a.doctype)}">${h.svg(a.icon, 15)}${h.esc(a.label)}</button>`)
 			.join("");
-		const apps = this.apps(wrapper)
-			.map(
-				(a) => `<button class="itc-app-tile" data-app-index="${a.i}" title="${h.esc(a.title)}">
-					<span class="itc-app-icon">${a.icon}</span><span class="itc-app-name">${h.esc(a.title)}</span></button>`
-			)
-			.join("");
-
 		return `
-			<div class="itc-mod itc-home" data-key="__home__">
-				<section class="itc-card itc-hero">
-					<div class="itc-hero-text">
-						<h2 class="itc-hero-title">${h.esc(this.greeting())}, ${h.esc(name)}! <span class="itc-chip itc-tone-teal">${h.esc(this.role())}</span></h2>
-						<p class="itc-hero-sub">${__("Here is what's happening across ITChamps today")} · <b>${h.esc(moment().format("ddd, D MMM YYYY"))}</b></p>
-					</div>
-					<div class="itc-hero-actions">
-						${actions}
-						<div class="itc-seg" role="group" aria-label="${__("Period")}">
-							<button data-months="6" class="${itcDash.months === 6 ? "active" : ""}">${__("6 months")}</button>
-							<button data-months="12" class="${itcDash.months === 12 ? "active" : ""}">${__("12 months")}</button>
-						</div>
-					</div>
-				</section>
-				${apps ? `<section class="itc-card itc-pad itc-apps"><div class="itc-card-head"><div><h3 class="itc-card-title">${__("Apps")}</h3><p class="itc-card-sub">${__("Open any app")}</p></div></div><div class="itc-app-grid">${apps}</div></section>` : ""}
-				<div class="itc-mod-body"><div class="itc-skeleton"></div></div>
+			<section class="itc-card itc-hero itc-hero-home">
+				<div class="itc-hero-text">
+					<h2 class="itc-hero-title">${h.esc(this.greeting())}, ${h.esc(name)}! <span class="itc-pill">${h.esc(this.role())}</span></h2>
+					<p class="itc-hero-sub">${__("Here is what's happening across ITChamps today")} • <b>${h.esc(moment().format("ddd, MMM D, YYYY"))}</b></p>
+				</div>
+				<div class="itc-hero-actions">${actions}</div>
+			</section>`;
+	},
+
+	// KPI card with three sub-figures (iisc layout)
+	kpi({ label, icon, tone, value, chip, chipTone, subs, foot, list, filters }) {
+		const h = itcDash.h;
+		const link = list ? ` data-list="${h.esc(list)}" data-filters="${h.esc(JSON.stringify(filters || {}))}" role="button" tabindex="0"` : "";
+		const subsHtml = subs
+			? `<div class="itc-kpi-subs">${subs.map((s) => `<div><b class="${s.tone ? `itc-x-${s.tone}` : ""}">${h.num(s.value)}</b><span>${h.esc(s.label)}</span></div>`).join("")}</div>`
+			: "";
+		return `
+			<div class="itc-card itc-kpi itc-kpi-home"${link}>
+				<div class="itc-kpi-top">
+					<span class="itc-kpi-label">${h.esc(label)}</span>
+					<span class="itc-kpi-icon itc-tone-${tone}">${h.svg(icon, 16)}</span>
+				</div>
+				<div class="itc-kpi-value">${h.num(value)}${chip ? `<span class="itc-chip itc-tone-${chipTone}">${h.esc(chip)}</span>` : ""}</div>
+				${subsHtml}${foot || ""}
 			</div>`;
 	},
 
-	body(d, h, m) {
+	body(d) {
+		const h = itcDash.h;
+		const m = itcDash;
 		const k = d.kpis || {};
-		const pct = k.present_pct === null || k.present_pct === undefined ? null : `${k.present_pct}%`;
+		const hol = d.holidays || {};
+		const next = (hol.next || [])[0];
 		const by = d.pending_by || {};
 		const topPending = Object.keys(by).sort((a, b) => by[b] - by[a])[0] || "Leave Application";
-		const holidays = d.holidays || {};
-		const holidayRows = (holidays.next || []).map((x) => ({
-			doctype: "Holiday List",
-			name: holidays.holiday_list,
-			title: x.name,
-			sub: moment(x.date).format("dddd, D MMM"),
-			chip: x.days_left === 0 ? __("Today") : __("{0} days", [x.days_left]),
-			tone: x.days_left <= 7 ? "amber" : "teal",
-		}));
-		const notice = d.notice;
+		const period = `<span class="itc-card-meta">${h.esc(__("Last {0} months", [m.months]))}</span>`;
 
+		const kpis = [
+			this.kpi({ label: __("Employees"), icon: "users", tone: "teal", value: k.employees, list: "Employee", filters: { status: "Active" },
+				chip: k.joined_month ? __("+{0} this month", [k.joined_month]) : null, chipTone: "teal",
+				subs: [{ value: k.joined_month, label: __("Joined") }, { value: k.relieving, label: __("Relieving") }, { value: k.left_month, label: __("Left") }] }),
+			this.kpi({ label: __("Leave Apps"), icon: "calendar", tone: "amber", value: k.leaves, list: "Leave Application", chip: __("This Year"), chipTone: "amber",
+				subs: [{ value: k.leaves_open, label: __("Pending"), tone: "amber" }, { value: k.leaves_approved, label: __("Approved"), tone: "teal" }, { value: k.leaves_rejected, label: __("Rejected"), tone: "red" }] }),
+			this.kpi({ label: __("Attendance"), icon: "check", tone: "teal", value: k.present, list: "Attendance", filters: { attendance_date: d.today },
+				chip: k.present_pct === null || k.present_pct === undefined ? __("Today") : __("{0}% Today", [k.present_pct]), chipTone: "teal",
+				subs: [{ value: k.present, label: __("Present"), tone: "teal" }, { value: k.att_on_leave, label: __("On Leave"), tone: "navy" }, { value: k.absent, label: __("Absent"), tone: "red" }] }),
+			this.kpi({ label: __("Salary Slips"), icon: "file", tone: "navy", value: k.slips, list: "Salary Slip", chip: d.month_label, chipTone: "navy",
+				subs: [{ value: k.slips_draft, label: __("Draft") }, { value: k.slips_submitted, label: __("Submitted"), tone: "teal" }, { value: k.slips_cancelled, label: __("Cancelled") }] }),
+			this.kpi({ label: __("Holidays"), icon: "sun", tone: "amber", value: k.holidays_upcoming, list: "Holiday List",
+				chip: k.holidays_month ? __("This month {0}", [k.holidays_month]) : null, chipTone: "amber",
+				foot: next
+					? `<div class="itc-kpi-foot"><span>${h.esc(next.name)}</span><span class="itc-chip itc-tone-navy">${h.esc(moment(next.date).format("MMM D"))}</span></div>`
+					: `<div class="itc-kpi-foot"><span>${hol.holiday_list ? __("No upcoming holidays") : __("No default holiday list")}</span></div>` }),
+		].join("");
+
+		const tones = ["navy", "teal", "amber", "slate"];
+		const overview = (d.overview || []).length
+			? d.overview
+					.map((r, i) => {
+						const pct = r.total ? Math.round((r.approved / r.total) * 100) : 0;
+						return `
+						<div class="itc-ov-row" data-list="${h.esc(r.doctype)}" role="button" tabindex="0">
+							<div class="itc-ov-top"><b>${h.esc(r.label)}</b><span><b>${h.esc(r.total)}</b> ${__("Total")}</span></div>
+							<div class="itc-ov-bar"><span class="itc-bg-${tones[i % 4]}" style="width:${pct}%"></span></div>
+							<div class="itc-ov-foot"><span>${h.esc(r.approved)} ${__("Approved")}</span><b class="itc-x-${tones[i % 4]}">${pct}% ${__("Approval Rate")}</b></div>
+						</div>`;
+					})
+					.join("")
+			: h.empty(__("No requests yet."));
+
+		const holidays = (hol.next || []).length
+			? hol.next
+					.map((x) => {
+						const mo = moment(x.date);
+						const chip = x.days_left <= 7
+							? `<span class="itc-chip itc-tone-teal">${x.days_left === 0 ? __("Today") : __("{0} Days Left", [x.days_left])}</span>`
+							: `<span class="itc-chip itc-tone-gray">${__("Upcoming")}</span>`;
+						return `
+						<div class="itc-hol">
+							<span class="itc-hol-date"><small>${h.esc(mo.format("MMM").toUpperCase())}</small><b>${h.esc(mo.format("DD"))}</b></span>
+							<span class="itc-row-text"><b>${h.esc(x.name)}</b><small>${h.esc(mo.format("dddd"))}</small></span>
+							${chip}
+						</div>`;
+					})
+					.join("")
+			: h.empty(hol.holiday_list ? __("No upcoming holidays.") : __("Set a Default Holiday List on the company to see holidays here."));
+
+		const n = d.notice;
 		return `
-			<section class="itc-kpis itc-kpis-5">
-				${h.kpi({ label: __("Employees"), icon: "users", value: h.num(k.employees), list: "Employee", filters: { status: "Active" },
-					chip: k.joined_month ? __("+{0} this month", [k.joined_month]) : null,
-					foot: `<span>${__("Joined this month")}</span><b>${h.num(k.joined_month)}</b>` })}
-				${h.kpi({ label: __("Present Today"), icon: "check", tone: "navy", value: h.num(k.present), chip: pct, list: "Attendance", filters: { attendance_date: d.today },
-					foot: `<span>${__("Absent")}</span><b>${h.num(k.absent)}</b>` })}
-				${h.kpi({ label: __("On Leave Today"), icon: "calendar", tone: "amber", value: h.num(k.on_leave_today), list: "Leave Application", filters: { status: "Approved" },
-					foot: `<span>${__("Applications this year")}</span><b>${h.num(k.leaves)}</b>` })}
-				${h.kpi({ label: __("Awaiting Approval"), icon: "inbox", tone: "amber", value: h.num(k.pending), list: topPending,
-					chip: k.pending ? __("Action needed") : k.pending === 0 ? __("All clear") : null, chipTone: k.pending ? "amber" : "green",
-					foot: `<span>${__("Leave, expense, attendance, shift")}</span><b></b>` })}
-				${h.kpi({ label: __("Upcoming Holidays"), icon: "sun", value: h.num(k.holidays_upcoming), list: "Holiday List",
-					foot: `<span>${holidays.next && holidays.next[0] ? h.esc(holidays.next[0].name) : __("None scheduled")}</span><b>${holidays.next && holidays.next[0] ? h.esc(moment(holidays.next[0].date).format("D MMM")) : ""}</b>` })}
+			<section class="itc-kpis itc-kpis-5">${kpis}</section>
+
+			<section class="itc-grid itc-grid-2-1">
+				${h.card(__("Requests Over Time"), __("Leave, expense and attendance requests raised each month"), h.chartSlot("requests"), period)}
+				${h.card(__("Approval Overview"), __("Approved vs total, by request type"), `<div class="itc-overview">${overview}</div>`)}
 			</section>
 
 			<section class="itc-grid itc-grid-2-1">
-				${h.card(__("Requests Over Time"), __("Leave, expense and attendance requests each month"), h.chartSlot("requests"),
-					`<span class="itc-card-meta">${h.esc(__("Last {0} months", [m.months]))}</span>`)}
-				${h.card(__("Workforce Mix"), __("Active employees by employment type"), h.chartSlot("workforce"))}
+				${h.card(__("Headcount by Department"), __("Active employees in each department"), h.chartSlot("departments"))}
+				${h.card(__("Workforce Mix"), __("Active employees by employment type or gender"), h.chartSlot("workforce"),
+					`<div class="itc-seg itc-seg-sm" data-mix-wrap>
+						<button class="${this.mix === "workforce" ? "active" : ""}" data-mix="workforce">${__("Type")}</button>
+						<button class="${this.mix === "gender" ? "active" : ""}" data-mix="gender">${__("Gender")}</button>
+					</div>`)}
 			</section>
 
 			<section class="itc-grid itc-grid-2-1">
-				${h.card(__("Headcount by Department"), __("Active employees"), h.chartSlot("departments"))}
-				${h.card(__("Leave Days by Type"), __("Approved this year"), h.chartSlot("leave_types"))}
+				${h.card(__("Attendance — Last 14 Days"), __("Daily present, on-leave and absent records"), h.chartSlot("attendance"))}
+				${h.card(__("Leave Days by Type"), __("Approved leave days this year"), h.chartSlot("leave_types"))}
 			</section>
 
-			<section class="itc-grid itc-grid-2">
-				${h.card(__("Attendance — Last 14 Days"), __("Present, on leave and absent each day"), h.chartSlot("attendance"))}
-				${h.card(__("Joined vs Relieved"), __("Staff movement each month"), h.chartSlot("movement"))}
+			<section class="itc-grid itc-grid-2-1">
+				${h.card(__("Payroll Cost"), __("Gross and net pay from submitted salary slips"), h.chartSlot("payroll"),
+					d.charts && d.charts.payroll && d.charts.payroll.total_gross ? `<span class="itc-card-meta">${__("Total")} ${h.money(d.charts.payroll.total_gross, d.currency)}</span>` : "")}
+				${h.card(__("Joiners vs Relieved"), __("Staff movement each month"), h.chartSlot("movement"), period)}
 			</section>
 
 			<section class="itc-grid itc-grid-2-1">
 				<div class="itc-card">
 					<div class="itc-card-head itc-pad-x">
-						<div><h3 class="itc-card-title">${__("Pending Approvals")}</h3>
-						<p class="itc-card-sub">${__("Open a request to approve or reject it")}</p></div>
-						<span class="itc-chip itc-tone-amber">${h.esc(__("{0} waiting", [d.pending_total || 0]))}</span>
+						<div><h3 class="itc-card-title">${__("Pending Approval Queue")}</h3>
+						<p class="itc-card-sub">${__("Open a request to approve or reject it in its form")}</p></div>
+						<span class="itc-pill">${h.esc(__("{0} Requests Awaiting", [d.pending_total || 0]))}</span>
 					</div>
 					${m.pendingTable(d.pending, d.pending_total, topPending, {})}
 				</div>
 				<div class="itc-stack">
-					${h.card(__("Upcoming Holidays"), holidays.holiday_list ? h.esc(holidays.holiday_list) : __("Set a default holiday list on the company"), h.rows(holidayRows, __("No upcoming holidays.")))}
-					${h.card(__("Celebrations"), __("Birthdays and work anniversaries, next 30 days"), h.rows(d.celebrations, __("Nothing in the next 30 days.")))}
-				</div>
-			</section>
-
-			<section class="itc-grid itc-grid-2-1">
-				${h.card(__("Payroll Cost"), __("Gross and net pay from submitted salary slips"), h.chartSlot("payroll"),
-					d.charts && d.charts.payroll && d.charts.payroll.total_gross
-						? `<span class="itc-card-meta">${__("Total")} ${h.money(d.charts.payroll.total_gross, d.currency)}</span>`
-						: "")}
-				<div class="itc-card itc-pad itc-notice">
-					<span class="itc-notice-label">${__("Latest Notice")}</span>
-					<h4>${notice ? h.esc(notice.title) : __("No notices yet")}</h4>
-					<p>${notice ? h.esc(notice.text) : __("Public Notes appear here for everyone.")}</p>
-					${notice ? `<button class="itc-btn" data-open="Note" data-name="${h.esc(notice.name)}">${__("Read Notice")} ${h.svg("arrow", 14)}</button>` : ""}
+					${h.card(__("Upcoming Holidays"), hol.holiday_list || "", `<div class="itc-hols">${holidays}</div>`,
+						hol.holiday_list ? `<button class="itc-link" data-open="Holiday List" data-name="${h.esc(hol.holiday_list)}">${__("View Calendar")}</button>` : "")}
+					${h.card(__("Celebrations"), __("Birthdays and work anniversaries"), h.rows(d.celebrations, __("Nothing in the next 30 days.")), `<span class="itc-card-meta">${__("Next 30 days")}</span>`)}
+					<div class="itc-card itc-pad itc-notice">
+						<span class="itc-notice-label">${__("HR Notice")}</span>
+						<h4>${n ? h.esc(n.title) : __("No notices yet")}</h4>
+						<p>${n ? h.esc(n.text) : __("Public Notes appear here for everyone.")}</p>
+						${n ? `<button class="itc-notice-btn" data-open="Note" data-name="${h.esc(n.name)}">${__("Read Notice")}</button>` : ""}
+					</div>
 				</div>
 			</section>`;
 	},
 
-	charts(root, d, m) {
+	charts(root, d) {
+		const m = itcDash;
 		const c = d.charts || {};
-		m.draw(root, "requests", c.requests, { type: "line", colors: ["#008bb1", "#1b374c", "#d97706"], empty: __("No requests in this period yet.") });
-		m.draw(root, "workforce", c.workforce, { type: "donut", centerLabel: __("Employees"), empty: __("No active employees yet.") });
-		m.draw(root, "departments", c.departments, { type: "hbar", empty: __("Add employees with a department to see headcount.") });
-		m.draw(root, "leave_types", c.leave_types, { type: "donut", centerLabel: __("Days"), empty: __("No approved leave this year yet.") });
+		const NAVY_TEAL = ["#1b374c", "#008bb1", "#d97706", "#33b5d6", "#5b7f95", "#7fd0e3", "#b45309", "#9aa9b5"];
+		m.draw(root, "requests", c.requests, { type: "line", colors: ["#1b374c", "#d97706", "#008bb1"], empty: __("No requests raised in this period yet.") });
+		m.draw(root, "departments", c.departments, { type: "hbar", empty: __("Add employees with a department to see headcount here.") });
+		this.drawMix(root);
 		m.draw(root, "attendance", c.attendance, { type: "bar", stacked: true, colors: ["#008bb1", "#1b374c", "#d97706"], empty: __("No attendance marked in the last 14 days.") });
+		m.draw(root, "leave_types", c.leave_types, { type: "donut", colors: NAVY_TEAL, centerLabel: __("Total"), empty: __("No approved leave this year yet.") });
+		m.draw(root, "payroll", c.payroll, { type: "bar", colors: ["#1b374c", "#008bb1"], money: true, empty: __("No submitted salary slips in this period yet.") });
 		m.draw(root, "movement", c.movement, { type: "bar", colors: ["#008bb1", "#d97706"], empty: __("No joiners or relieved staff in this period.") });
-		m.draw(root, "payroll", c.payroll, { type: "bar", colors: ["#1b374c", "#008bb1"], money: true, empty: __("No submitted salary slips in this period.") });
+	},
+
+	drawMix(root) {
+		const c = (this.data && this.data.charts) || {};
+		itcDash.draw(root, "workforce", c[this.mix], {
+			type: "donut",
+			colors: ["#1b374c", "#008bb1", "#d97706", "#33b5d6", "#5b7f95", "#9aa9b5"],
+			centerLabel: __("Total"),
+			empty: __("Add active employees to see the mix."),
+		});
+	},
+
+	badges(root, d) {
+		const by = d.pending_by || {};
+		root.querySelectorAll("[data-badge]").forEach((b) => {
+			const dts = ITC_BADGES[b.dataset.badge];
+			const n = dts ? dts.reduce((s, dt) => s + (by[dt] || 0), 0) : 0;
+			const alert = b.dataset.badge === "Expenses" && n > 0;
+			b.textContent = n ? (alert ? __("{0} Pending", [n]) : n) : "";
+			b.classList.toggle("is-alert", alert);
+		});
 	},
 
 	load(root) {
@@ -172,9 +335,11 @@ const itcHome = {
 			.then((r) => {
 				const d = r && r.message;
 				if (!d || !document.body.contains(root)) return;
+				this.data = d;
 				itcDash.destroyCharts(root);
-				root.querySelector(".itc-mod-body").innerHTML = this.body(d, itcDash.h, itcDash);
-				this.charts(root, d, itcDash);
+				root.querySelector(".itc-mod-body").innerHTML = this.body(d);
+				this.charts(root, d);
+				this.badges(root, d);
 			})
 			.catch((e) => {
 				console.error("[itchamps_theme] home failed", e);
@@ -185,33 +350,70 @@ const itcHome = {
 
 	bind(root, wrapper) {
 		root.addEventListener("click", (ev) => {
-			const m = ev.target.closest("[data-months]");
-			if (m) {
-				ev.stopImmediatePropagation(); // handled here, not by the shared engine
-				itcDash.months = Number(m.dataset.months) === 12 ? 12 : 6;
-				root.querySelectorAll("[data-months]").forEach((b) => b.classList.toggle("active", b === m));
+			const q = (sel) => ev.target.closest(sel);
+			const stop = () => ev.stopImmediatePropagation(); // handled here, not by the shared engine
+			if (q("[data-months]")) {
+				stop();
+				const b = q("[data-months]");
+				itcDash.months = Number(b.dataset.months) === 12 ? 12 : 6;
+				root.querySelectorAll("[data-months]").forEach((x) => x.classList.toggle("active", x === b));
 				return this.load(root);
 			}
-			// Apps card → click Frappe's own icon, which opens its app folder
-			const app = ev.target.closest("[data-app-index]");
-			if (app) {
-				ev.stopImmediatePropagation();
-				const icon = wrapper.querySelectorAll(".desktop-container .desktop-icon")[Number(app.dataset.appIndex)];
-				if (icon) icon.click();
+			if (q("[data-mix]")) {
+				stop();
+				const b = q("[data-mix]");
+				this.mix = b.dataset.mix === "gender" ? "gender" : "workforce";
+				b.parentElement.querySelectorAll("button").forEach((x) => x.classList.toggle("active", x === b));
+				return this.drawMix(root);
+			}
+			if (q("[data-module]")) {
+				stop();
+				const b = q("[data-module]");
+				return this.openModule(b.dataset.type, b.dataset.module, b.dataset.url);
+			}
+			if (q("[data-toggle-group]")) {
+				stop();
+				return q("[data-toggle-group]").parentElement.classList.toggle("open");
+			}
+			if (q("[data-home]")) return stop();
+			if (q("[data-search]")) {
+				stop();
+				const s = wrapper.querySelector(".search-widget-button");
+				return s ? s.click() : frappe.ui.toolbar && frappe.ui.toolbar.open_awesomebar && frappe.ui.toolbar.open_awesomebar();
+			}
+			if (q("[data-notifications]")) {
+				stop();
+				return frappe.set_route("List", "Notification Log");
+			}
+			if (q("[data-my-settings]")) {
+				stop();
+				return frappe.set_route("Form", "User", frappe.session.user);
+			}
+			if (q("[data-logout]")) {
+				stop();
+				return frappe.app.logout();
 			}
 		});
-		// the shared engine handles lists, forms, new docs
+		// lists, forms and new docs go through the shared engine
 		itcDash.bind(root, {});
 	},
 
 	render() {
 		const wrapper = this.wrapper();
-		if (!wrapper) return;
-		if (wrapper.querySelector(":scope > .itc-home")) return; // already showing
-		const nav = wrapper.querySelector(":scope > .desktop-navbar");
-		const html = this.layout(wrapper);
-		if (nav) nav.insertAdjacentHTML("afterend", html);
-		else wrapper.insertAdjacentHTML("afterbegin", html);
+		if (!wrapper || wrapper.querySelector(":scope > .itc-home")) return;
+		wrapper.insertAdjacentHTML(
+			"afterbegin",
+			`<div class="itc-mod itc-home itc-app" data-key="__home__">
+				${this.sidebar()}
+				<div class="itc-content">
+					${this.topbar()}
+					<main class="itc-main">
+						${this.hero()}
+						<div class="itc-mod-body"><div class="itc-skeleton"></div></div>
+					</main>
+				</div>
+			</div>`
+		);
 		const root = wrapper.querySelector(":scope > .itc-home");
 		this.bind(root, wrapper);
 		this.load(root);

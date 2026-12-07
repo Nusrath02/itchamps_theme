@@ -26,36 +26,53 @@ def get_dashboard(months=6):
 	y_start, y_end = c.year_bounds(now)
 	cur = c.company_currency()
 
-	active = c.rows("Employee", {"status": "Active"}, ["department", "employment_type", "gender"])
+	active = c.rows("Employee", {"status": "Active"}, ["department", "employment_type", "gender", "relieving_date"])
 	today_att = c.rows("Attendance", {"docstatus": 1, "attendance_date": now}, ["status"])
 	att_count = c.group_count(today_att, "status")
 	present = sum(att_count.get(s, 0) for s in PRESENT)
 	headcount = len(active) if active is not None else None
 	year = {"from_date": ["between", [y_start, y_end]], "docstatus": ["!=", 2]}
+	month = ["between", [starts[-1], c.window(starts)[1][1]]]
 	pending = _pending(now)
 	holidays = _holidays(now)
+	slips = c.rows("Salary Slip", {"start_date": month}, ["docstatus"])
 
 	return {
 		"today": str(now),
 		"currency": cur,
+		"month_label": starts[-1].strftime("%b %Y"),
 		"kpis": {
 			"employees": headcount,
-			"joined_month": c.count("Employee", {"date_of_joining": ["between", [starts[-1], now]]}),
+			"joined_month": c.count("Employee", {"date_of_joining": month}),
+			"relieving": len([e for e in active or [] if e.get("relieving_date") and getdate(e.relieving_date) >= now]) if active is not None else None,
+			"left_month": c.count("Employee", {"relieving_date": month}),
 			"leaves": c.count("Leave Application", year),
+			"leaves_open": c.count("Leave Application", {**year, "status": "Open"}),
 			"leaves_approved": c.count("Leave Application", {**year, "status": "Approved"}),
+			"leaves_rejected": c.count("Leave Application", {**year, "status": "Rejected"}),
 			"on_leave_today": c.count("Leave Application", {"status": "Approved", "docstatus": 1, "from_date": ["<=", now], "to_date": [">=", now]}),
 			"present": present if today_att is not None else None,
 			"present_pct": round(present * 100.0 / headcount, 1) if headcount and today_att is not None else None,
 			"absent": att_count.get("Absent", 0) if today_att is not None else None,
+			"att_on_leave": att_count.get("On Leave", 0) if today_att is not None else None,
+			"slips": len(slips) if slips is not None else None,
+			"slips_draft": len([s for s in slips or [] if s.docstatus == 0]),
+			"slips_submitted": len([s for s in slips or [] if s.docstatus == 1]),
+			"slips_cancelled": len([s for s in slips or [] if s.docstatus == 2]),
 			"pending": pending["total"],
 			"holidays_upcoming": len(holidays["next"]) if holidays else None,
+			"holidays_month": len([h for h in holidays["next"] if getdate(h["date"]).month == now.month and getdate(h["date"]).year == now.year])
+			if holidays
+			else None,
 		},
+		"overview": _overview(),
 		"charts": {
 			"requests": _requests(starts),
 			"departments": c.top({c.short(k) or _("Unassigned"): v for k, v in c.group_count(active, "department").items()}, 8)
 			if active is not None
 			else None,
 			"workforce": c.top(c.group_count(active, "employment_type", _("Not Set")), 5) if active is not None else None,
+			"gender": c.top(c.group_count(active, "gender", _("Not Set")), 4) if active is not None else None,
 			"attendance": _attendance_14(now),
 			"leave_types": _leave_types(y_start, y_end),
 			"payroll": _payroll(starts, cur),
@@ -68,6 +85,23 @@ def get_dashboard(months=6):
 		"celebrations": _celebrations(now),
 		"notice": _notice(),
 	}
+
+
+def _overview():
+	"""Approved vs total for each request type (all time, not cancelled)."""
+	out = []
+	for label, dt, approved in (
+		(_("Leave Applications"), "Leave Application", {"status": "Approved"}),
+		(_("Expense Claims"), "Expense Claim", {"approval_status": "Approved"}),
+		(_("Attendance Requests"), "Attendance Request", {"docstatus": 1}),
+		(_("Shift Requests"), "Shift Request", {"status": "Approved"}),
+	):
+		total = c.count(dt, {"docstatus": ["!=", 2]})
+		if total is None:
+			continue
+		ok = c.count(dt, {"docstatus": ["!=", 2], **approved}) or 0
+		out.append({"label": label, "doctype": dt, "total": total, "approved": ok, "filters": approved})
+	return out
 
 
 def _requests(starts):
