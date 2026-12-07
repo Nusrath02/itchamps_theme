@@ -1,7 +1,7 @@
 // =====================================================================
 // HR home on /desk  (server: itchamps_theme/dashboards/home.py)
-// Replaces Frappe's app icons with a full HR desk: module sidebar built
-// from frappe.boot.app_data (same modules as the v16 dock), Frappe's own
+// Replaces Frappe's app icons with a full HR desk: sidebar built from the
+// same icons v16 shows on /desk (frappe.boot.desktop_icons + user layout), Frappe's own
 // /desk bar on top (search, notifications, avatar menu — unchanged), greeting, KPI cards, charts, approval overview, pending queue,
 // holidays, celebrations and the latest notice.
 // Frappe's icon grid comes back in its own icon Edit mode.
@@ -42,55 +42,82 @@ const itcHome = {
 	},
 
 	// ---------------- sidebar ----------------
-	apps() {
-		const order = { hrms: 0, erpnext: 1, frappe: 2 };
-		const sidebars = frappe.boot.module_sidebars || {};
-		return (frappe.boot.app_data || [])
-			.filter((a) => a.on_apps_screen && (a.dock || []).length)
-			.sort((a, b) => (order[a.app_name] ?? 9) - (order[b.app_name] ?? 9))
-			.map((a) => ({
-				name: a.app_name,
-				title: a.app_title,
-				modules: a.dock.filter((d) => d.link_type !== "Sidebar" || sidebars[d.link_to]),
-			}))
-			.filter((a) => a.modules.length);
+	// Built from the same icons v16 draws on /desk (frappe.boot.desktop_icons,
+	// arranged with the user's saved layout): hidden and not-permitted icons
+	// are left out, folders and apps keep their children, order is v16's
+	// (idx, then label). Nothing is hard-coded.
+	desktopTree() {
+		const byOrder = (a, b) => (a.idx === b.idx ? String(a.label).localeCompare(String(b.label)) : (a.idx || 0) - (b.idx || 0));
+		const dp = frappe.pages && frappe.pages.desktop && frappe.pages.desktop.desktop_page;
+		let top = dp && Array.isArray(dp.apps_icons) ? dp.apps_icons.map((i) => ({ ...i, child_icons: [...(i.child_icons || [])] })) : null;
+		if (!top) {
+			// same steps as v16's DesktopPage.prepare(), on copies
+			const src = (frappe.desktop_icons || frappe.boot.desktop_icons || []).filter((i) => !i.not_permitted && i.hidden != 1);
+			const map = {};
+			const icons = src.map((i) => (map[i.label] = { ...i, child_icons: [] }));
+			top = [];
+			icons.forEach((i) => (i.parent_icon && map[i.parent_icon] ? map[i.parent_icon].child_icons.push(i) : top.push(i)));
+		}
+		return top
+			.map((i) => ({ ...i, child_icons: (i.child_icons || []).filter((c) => c.hidden != 1 && !c.not_permitted).sort(byOrder) }))
+			.filter((i) => !(i.icon_type === "Folder" && !i.child_icons.length)) // v16 skips empty folders
+			.sort(byOrder);
 	},
 
-	// Same target as the dock: the module sidebar's first link
-	openModule(type, to, url) {
-		if (type === "URL" && url) return (window.location.href = url);
-		const sb = (frappe.boot.module_sidebars || {})[to];
-		const first = sb && (sb.items || []).find((i) => i.type === "Link");
-		if (first && first.link_type === "Workspace") return frappe.set_route("Workspaces", first.link_to);
-		if (first && first.link_type === "DocType") return frappe.set_route("List", first.link_to);
-		if (first && first.link_type === "Report") return frappe.set_route("query-report", first.link_to);
-		if (first && first.link_type === "Page") return frappe.set_route(first.link_to);
-		frappe.set_route(frappe.router.slug(to));
+	// Where an icon opens — same rules as v16's desktop get_route()
+	iconRoute(icon) {
+		if (!icon) return null;
+		if (icon.link_type === "External" && icon.link) {
+			return /^https?:/.test(icon.link) ? icon.link : window.location.origin + icon.link;
+		}
+		if (icon.link_type === "Workspace Sidebar") {
+			const sidebar = frappe.utils.sidebar_for_module && frappe.utils.sidebar_for_module(icon.module || icon.label);
+			if (!sidebar) return null;
+			let route = null;
+			if (icon.link_to && frappe.workspaces && frappe.workspaces[frappe.router.slug(icon.link_to)]) {
+				route = frappe.ui.sidebar_item.get_route({ type: "Link", link_type: "Workspace", link_to: icon.link_to }, false, sidebar.name);
+			}
+			return route || (frappe.app.sidebar && frappe.app.sidebar.module_landing_route(sidebar.name)) || null;
+		}
+		return null;
+	},
+
+	iconHtml(icon) {
+		const h = itcDash.h;
+		if (icon.icon) return frappe.utils.icon(icon.icon, "md");
+		const img = icon.logo_url || icon.icon_image;
+		if (img) return `<img src="${h.esc(img)}" alt="" class="itc-side-img">`;
+		return frappe.utils.icon(icon.icon_type === "Folder" ? "folder-normal" : "app", "md");
+	},
+
+	sideItem(icon) {
+		const h = itcDash.h;
+		const route = this.iconRoute(icon);
+		const external = route && /^https?:/.test(route) && !route.startsWith(window.location.origin);
+		const inner = `
+			<span class="itc-side-icon">${this.iconHtml(icon)}</span>
+			<span class="itc-side-label">${h.esc(__(icon.label))}</span>
+			<span class="itc-side-badge" data-badge="${h.esc(icon.label)}"></span>`;
+		return route
+			? `<a class="itc-side-item" href="${h.esc(route)}"${external ? ' target="_blank" rel="noopener"' : ""}>${inner}</a>`
+			: `<button class="itc-side-item" data-no-route="${h.esc(icon.label)}">${inner}</button>`;
 	},
 
 	sidebar() {
 		const h = itcDash.h;
 		const ver = ((frappe.boot.versions && frappe.boot.versions.frappe) || "").split(".")[0];
-		const groups = this.apps()
-			.map((a, idx) => {
-				const isHr = a.name === "hrms";
-				const items = a.modules
-					.map(
-						(m) => `
-						<button class="itc-side-item" data-module="${h.esc(m.link_to)}" data-type="${h.esc(m.link_type)}" data-url="${h.esc(m.url || "")}">
-							<span class="itc-side-icon">${frappe.utils.icon(m.icon || "folder-normal", "md")}</span>
-							<span class="itc-side-label">${h.esc(__(m.title))}</span>
-							<span class="itc-side-badge" data-badge="${h.esc(m.link_to)}"></span>
-						</button>`
-					)
-					.join("");
+		// v16 desktop order: apps/folders with children become groups, other icons are links
+		const groups = this.desktopTree()
+			.map((icon) => {
+				if (!icon.child_icons.length) return this.sideItem(icon);
+				const open = icon.app === "hrms";
 				return `
-					<div class="itc-side-group ${idx === 0 ? "open" : ""} ${isHr ? "is-primary" : ""}">
+					<div class="itc-side-group ${open ? "open" : ""}">
 						<button class="itc-side-group-head" data-toggle-group>
-							<span>${h.esc(isHr ? __(a.title) : __("{0} Modules", [__(a.title)]))}</span>
-							${isHr ? "" : `<span class="itc-side-chevron">${h.svg("chevron", 14)}</span>`}
+							<span class="itc-side-group-title"><span class="itc-side-icon">${this.iconHtml(icon)}</span>${h.esc(__(icon.label))}</span>
+							<span class="itc-side-chevron">${h.svg("chevron", 14)}</span>
 						</button>
-						<div class="itc-side-items">${items}</div>
+						<div class="itc-side-items">${icon.child_icons.map((c) => this.sideItem(c)).join("")}</div>
 					</div>`;
 			})
 			.join("");
@@ -351,10 +378,9 @@ const itcHome = {
 				b.parentElement.querySelectorAll("button").forEach((x) => x.classList.toggle("active", x === b));
 				return this.drawMix(root);
 			}
-			if (q("[data-module]")) {
+			if (q("[data-no-route]")) {
 				stop();
-				const b = q("[data-module]");
-				return this.openModule(b.dataset.type, b.dataset.module, b.dataset.url);
+				return frappe.msgprint(__("{0} has no page to open.", [frappe.utils.escape_html(__(q("[data-no-route]").dataset.noRoute))]));
 			}
 			if (q("[data-toggle-group]")) {
 				stop();

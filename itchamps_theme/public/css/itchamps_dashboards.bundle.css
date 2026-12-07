@@ -36,6 +36,9 @@
 	position: sticky;
 	top: 0;
 	z-index: 5;
+	/* solid bar so cards don't show through it while scrolling */
+	background: var(--card-bg);
+	border-bottom: 1px solid var(--itc-card-border);
 }
 /* the home's two parts (sidebar, content) join the grid above */
 #page-desktop .desktop-wrapper:not([data-mode="Edit"]) > .itc-home {
@@ -1180,6 +1183,51 @@ body.itc-has-dash #page-Workspaces .layout-main {
 	font-size: var(--text-sm);
 	font-weight: 600;
 	cursor: pointer;
+}
+
+/* Sidebar groups = v16 desktop apps / folders (Framework, Accounting, Frappe HR …) */
+.itc-side .itc-side-group-head {
+	min-height: 38px;
+	padding: 0 10px;
+	margin: 1px 0;
+	border-radius: 9px;
+	color: var(--itc-sidebar-ink);
+	font-size: var(--text-base);
+	font-weight: 500;
+	letter-spacing: 0;
+	text-transform: none;
+	cursor: pointer;
+}
+.itc-side .itc-side-group-head:hover {
+	background: var(--itc-sidebar-hover);
+	color: #ffffff;
+}
+.itc-side-group-title {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-width: 0;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.itc-side-group .itc-side-items {
+	margin: 2px 0 6px 18px;
+	padding-left: 8px;
+	border-left: 1px solid var(--itc-sidebar-line);
+}
+.itc-side-img {
+	width: 18px;
+	height: 18px;
+	border-radius: 4px;
+	object-fit: contain;
+	background: #ffffff;
+	padding: 1px;
+}
+a.itc-side-item,
+a.itc-side-item:hover,
+a.itc-side-item:focus {
+	text-decoration: none;
 }
 
 /* ---------- Responsive ---------- */
