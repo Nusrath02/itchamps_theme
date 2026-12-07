@@ -13,14 +13,44 @@
 	display: none;
 }
 
-/* /desk: Frappe's icon grid and Apps-screen bar are hidden while the HR home
-   shows; both come back in Frappe's icon Edit mode (data-mode="Edit"). */
-#page-desktop .desktop-wrapper:not([data-mode="Edit"]):has(> .itc-home) > .desktop-container,
-#page-desktop .desktop-wrapper:not([data-mode="Edit"]):has(> .itc-home) > .desktop-navbar {
+/* /desk: the HR home replaces Frappe's icon grid. Frappe's own /desk bar
+   (search, notifications, avatar menu) stays exactly as v16 draws it and sits
+   to the right of the sidebar. Everything returns to normal in Frappe's icon
+   Edit mode (data-mode="Edit"). */
+#page-desktop .desktop-wrapper:not([data-mode="Edit"]):has(> .itc-home) {
+	display: grid;
+	grid-template-columns: 256px minmax(0, 1fr);
+	grid-template-rows: auto 1fr;
+	min-height: 100dvh;
+	background: #f4f6f8;
+}
+[data-theme="dark"] #page-desktop .desktop-wrapper:not([data-mode="Edit"]):has(> .itc-home) {
+	background: var(--bg-color);
+}
+#page-desktop .desktop-wrapper:not([data-mode="Edit"]):has(> .itc-home) > .desktop-container {
 	display: none !important;
+}
+#page-desktop .desktop-wrapper:not([data-mode="Edit"]):has(> .itc-home) > .desktop-navbar {
+	grid-column: 2;
+	grid-row: 1;
+	position: sticky;
+	top: 0;
+	z-index: 5;
+}
+/* the home's two parts (sidebar, content) join the grid above */
+#page-desktop .desktop-wrapper:not([data-mode="Edit"]) > .itc-home {
+	display: contents;
 }
 #page-desktop .desktop-wrapper[data-mode="Edit"] > .itc-home {
 	display: none;
+}
+.itc-home > .itc-side {
+	grid-column: 1;
+	grid-row: 1 / span 2;
+}
+.itc-home > .itc-content {
+	grid-column: 2;
+	grid-row: 2;
 }
 
 /* Use the full width next to the sidebar on dashboard pages */
@@ -662,18 +692,6 @@ body.itc-has-dash #page-Workspaces .layout-main {
 /* =====================================================================
    /desk HR home — app shell (sidebar + top bar + main)
    ===================================================================== */
-.itc-app {
-	display: grid;
-	grid-template-columns: 256px minmax(0, 1fr);
-	gap: 0;
-	margin: 0;
-	min-height: 100dvh;
-	background: var(--itc-page-bg, #f4f6f8);
-}
-[data-theme="dark"] .itc-app {
-	--itc-page-bg: var(--bg-color);
-}
-
 /* ---------- sidebar ---------- */
 .itc-side {
 	position: sticky;
@@ -729,8 +747,10 @@ body.itc-has-dash #page-Workspaces .layout-main {
 	min-height: 0;
 	overflow-y: auto;
 	padding: 14px 0;
-	scrollbar-width: thin;
-	scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
+	scrollbar-width: none; /* scrolls, but no visible scrollbar */
+}
+.itc-side-scroll::-webkit-scrollbar {
+	display: none;
 }
 .itc-side-section,
 .itc-side-group-head {
@@ -906,79 +926,10 @@ body.itc-has-dash #page-Workspaces .layout-main {
 	color: #ffffff;
 }
 
-/* ---------- top bar ---------- */
 .itc-content {
 	display: flex;
 	flex-direction: column;
 	min-width: 0;
-}
-.itc-topbar {
-	position: sticky;
-	top: 0;
-	z-index: 5;
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 16px;
-	padding: 12px 28px;
-	background: var(--card-bg);
-	border-bottom: 1px solid var(--itc-card-border);
-}
-.itc-search {
-	display: flex;
-	align-items: center;
-	gap: 10px;
-	width: min(380px, 100%);
-	height: 38px;
-	padding: 0 12px;
-	border: 1px solid var(--itc-card-border);
-	border-radius: 10px;
-	background: var(--itc-page-bg, #f4f6f8);
-	color: var(--text-muted);
-	font-size: var(--text-sm);
-	text-align: left;
-	cursor: pointer;
-}
-.itc-search span {
-	flex: 1;
-	white-space: nowrap;
-	overflow: hidden;
-	text-overflow: ellipsis;
-}
-.itc-search kbd {
-	padding: 1px 6px;
-	border: 1px solid var(--itc-card-border);
-	border-radius: 5px;
-	background: var(--card-bg);
-	color: var(--text-muted);
-	font-size: 11px;
-	font-family: inherit;
-	box-shadow: none;
-}
-.itc-search:hover {
-	border-color: var(--itc-card-hover-border);
-}
-.itc-topbar-right {
-	display: flex;
-	align-items: center;
-	gap: 10px;
-}
-.itc-icon-btn {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	width: 38px;
-	height: 38px;
-	border: 1px solid var(--itc-card-border);
-	border-radius: 10px;
-	background: var(--card-bg);
-	color: var(--itc-navy);
-	cursor: pointer;
-}
-.itc-icon-btn:hover {
-	background: var(--itc-primary-tint);
-	color: var(--itc-primary-strong);
-	text-decoration: none;
 }
 
 /* ---------- main ---------- */
@@ -1233,8 +1184,20 @@ body.itc-has-dash #page-Workspaces .layout-main {
 
 /* ---------- Responsive ---------- */
 @media (max-width: 1100px) {
-	.itc-app {
+	#page-desktop .desktop-wrapper:not([data-mode="Edit"]):has(> .itc-home) {
 		grid-template-columns: 1fr;
+		grid-template-rows: auto auto 1fr;
+	}
+	#page-desktop .desktop-wrapper:not([data-mode="Edit"]):has(> .itc-home) > .desktop-navbar {
+		grid-column: 1;
+	}
+	.itc-home > .itc-side {
+		grid-column: 1;
+		grid-row: 2;
+	}
+	.itc-home > .itc-content {
+		grid-column: 1;
+		grid-row: 3;
 	}
 	.itc-side {
 		position: static;

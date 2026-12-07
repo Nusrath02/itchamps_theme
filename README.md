@@ -23,7 +23,7 @@ and one read-only Python file per module in `itchamps_theme/dashboards/`.
 On a module's Home page (`/desk/<module>`) the dashboard replaces Frappe's workspace content;
 workspace Edit mode shows Frappe's content again.
 
-Built: HR Setup, Shift & Attendance, Leaves, Expenses, Performance, Tenure,
+Built: HR Setup, Shift & Attendance, Leaves, Expenses, Payroll, Performance, Tenure,
 Recruitment, Tax & Benefits — plus an HR home on `/desk` in place of Frappe's app icons
 (Frappe's top bar stays; an "Apps" card opens Frappe's own app folders).
 

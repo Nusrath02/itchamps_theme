@@ -1,8 +1,8 @@
 // =====================================================================
 // HR home on /desk  (server: itchamps_theme/dashboards/home.py)
-// Replaces Frappe's Apps screen with a full HR desk: module sidebar built
-// from frappe.boot.app_data (same modules as the v16 dock), top bar,
-// greeting, KPI cards, charts, approval overview, pending queue,
+// Replaces Frappe's app icons with a full HR desk: module sidebar built
+// from frappe.boot.app_data (same modules as the v16 dock), Frappe's own
+// /desk bar on top (search, notifications, avatar menu — unchanged), greeting, KPI cards, charts, approval overview, pending queue,
 // holidays, celebrations and the latest notice.
 // Frappe's icon grid comes back in its own icon Edit mode.
 // Read-only: every click only opens a list, form, module or new form.
@@ -122,27 +122,6 @@ const itcHome = {
 			</aside>`;
 	},
 
-	// ---------------- top bar ----------------
-	topbar() {
-		const h = itcDash.h;
-		return `
-			<header class="itc-topbar">
-				<button class="itc-search" data-search>
-					${h.svg("search", 16)}
-					<span>${__("Search employees, leaves, expenses…")}</span>
-					<kbd>Ctrl K</kbd>
-				</button>
-				<div class="itc-topbar-right">
-					<div class="itc-seg" role="group" aria-label="${__("Period")}">
-						<button data-months="6" class="${itcDash.months === 6 ? "active" : ""}">${__("Last 6 Months")}</button>
-						<button data-months="12" class="${itcDash.months === 12 ? "active" : ""}">${__("Last 12 Months")}</button>
-					</div>
-					<button class="itc-icon-btn" data-notifications title="${__("Notifications")}">${h.svg("bell", 18)}</button>
-					<a class="itc-icon-btn" href="https://docs.frappe.io/hr" target="_blank" rel="noopener" title="${__("Help")}">${h.svg("help", 18)}</a>
-				</div>
-			</header>`;
-	},
-
 	// ---------------- main ----------------
 	hero() {
 		const h = itcDash.h;
@@ -162,7 +141,13 @@ const itcHome = {
 					<h2 class="itc-hero-title">${h.esc(this.greeting())}, ${h.esc(name)}! <span class="itc-pill">${h.esc(this.role())}</span></h2>
 					<p class="itc-hero-sub">${__("Here is what's happening across ITChamps today")} • <b>${h.esc(moment().format("ddd, MMM D, YYYY"))}</b></p>
 				</div>
-				<div class="itc-hero-actions">${actions}</div>
+				<div class="itc-hero-actions">
+					${actions}
+					<div class="itc-seg" role="group" aria-label="${__("Period")}">
+						<button data-months="6" class="${itcDash.months === 6 ? "active" : ""}">${__("6 months")}</button>
+						<button data-months="12" class="${itcDash.months === 12 ? "active" : ""}">${__("12 months")}</button>
+					</div>
+				</div>
 			</section>`;
 	},
 
@@ -376,15 +361,6 @@ const itcHome = {
 				return q("[data-toggle-group]").parentElement.classList.toggle("open");
 			}
 			if (q("[data-home]")) return stop();
-			if (q("[data-search]")) {
-				stop();
-				const s = wrapper.querySelector(".search-widget-button");
-				return s ? s.click() : frappe.ui.toolbar && frappe.ui.toolbar.open_awesomebar && frappe.ui.toolbar.open_awesomebar();
-			}
-			if (q("[data-notifications]")) {
-				stop();
-				return frappe.set_route("List", "Notification Log");
-			}
 			if (q("[data-my-settings]")) {
 				stop();
 				return frappe.set_route("Form", "User", frappe.session.user);
@@ -406,7 +382,6 @@ const itcHome = {
 			`<div class="itc-mod itc-home itc-app" data-key="__home__">
 				${this.sidebar()}
 				<div class="itc-content">
-					${this.topbar()}
 					<main class="itc-main">
 						${this.hero()}
 						<div class="itc-mod-body"><div class="itc-skeleton"></div></div>

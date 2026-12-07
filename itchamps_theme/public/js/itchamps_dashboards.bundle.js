@@ -13,6 +13,7 @@ import "./dashboards/hr_setup.js";
 import "./dashboards/shift_attendance.js";
 import "./dashboards/leaves.js";
 import "./dashboards/expenses.js";
+import "./dashboards/payroll.js";
 import "./dashboards/performance.js";
 import "./dashboards/tenure.js";
 import "./dashboards/recruitment.js";
