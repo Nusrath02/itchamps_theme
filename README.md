@@ -1,6 +1,22 @@
 # ITChamps Theme
 
 Frappe v16 custom app for the ITChamps Desk theme. **UI only — no data changes.**
+Desk (`/desk`) only; website and portal pages are not touched.
 
-Currently a clean skeleton: it loads no CSS or JS, so the Desk looks like standard Frappe.
-Earlier work is kept in the Git history.
+## What it does now (colour theme)
+
+One stylesheet, `itchamps_theme/public/css/itchamps_desk.bundle.css`:
+
+- ITChamps colours: teal `#008BB1`, navy `#1B374C`, sidebar gradient `#0A8A9F → #16B6CF`
+- Module sidebar and dock in the teal gradient, active item as a white pill
+- Primary buttons, links, checkboxes, radios, focus rings, form tabs
+- Status badges (blue family → teal) and workspace cards
+- Dropdown menus, autocomplete lists, select popups and Ctrl+K: highlighted row in teal
+- Light and dark mode
+
+Fonts and layout are Frappe's own.
+
+## Rules
+
+- UI only: the app never creates, edits, submits or deletes any document.
+- Dashboards (later) use live data only, through read-only, permission-checked queries. No sample data.
