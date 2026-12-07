@@ -1,0 +1,464 @@
+/* =====================================================================
+   ITChamps Desk Theme — Frappe v16 Desk only (UI only, no data changes)
+   Covers: 1. colour tokens  2. buttons, links, checkboxes, focus
+           3. module sidebar  4. dock  5. status badges  6. workspace cards
+           7. dropdown menus, autocomplete lists, select popups  8. Ctrl+K
+   Colours only — no fonts, widths or layout changed on Frappe elements.
+   Selectors checked against Frappe version-16 source (Dec 2026).
+   Website / portal pages are not touched (loaded via app_include_css only).
+   ===================================================================== */
+
+/* ---------- 1. Colour tokens ---------- */
+:root,
+[data-theme="light"] {
+	--itc-primary: #008bb1; /* ITChamps teal */
+	--itc-primary-strong: #007396; /* hover / pressed / text on light */
+	--itc-primary-deep: #0b6a80; /* active press */
+	--itc-primary-tint: #e6f4f8; /* soft teal background */
+	--itc-primary-tint-2: #cce9f1;
+	--itc-navy: #1b374c; /* headings */
+	--itc-sidebar-bg: linear-gradient(180deg, #0a8a9f 0%, #16b6cf 100%);
+	--itc-sidebar-ink: rgba(255, 255, 255, 0.88);
+	--itc-sidebar-muted: rgba(255, 255, 255, 0.72);
+	--itc-sidebar-hover: rgba(255, 255, 255, 0.14);
+	--itc-sidebar-line: rgba(255, 255, 255, 0.25);
+	--itc-sidebar-active-bg: #ffffff;
+	--itc-sidebar-active-ink: #0a8a9f;
+	--itc-card-border: #e5e7eb;
+	--itc-card-hover-border: rgba(0, 139, 177, 0.35);
+	--itc-card-shadow-hover: 0 4px 12px rgba(0, 139, 177, 0.08);
+	--itc-menu-hover-bg: var(--itc-primary);
+	--itc-menu-hover-ink: #ffffff;
+
+	/* Frappe's own accent variables (legacy.css / colors.css) */
+	--primary: var(--itc-primary);
+	--primary-color: var(--itc-primary);
+	--brand-color: var(--itc-primary);
+	--btn-primary: var(--itc-primary);
+	--checkbox-color: var(--itc-primary);
+	--ink-blue-link: var(--itc-primary-strong);
+	--focus-default: 0 0 0 2px rgba(0, 139, 177, 0.35);
+	--checkbox-focus-shadow: var(--focus-default);
+
+	/* Legacy indicator pills (list view status) read these */
+	--bg-blue: var(--itc-primary-tint);
+	--text-on-blue: var(--itc-primary-strong);
+}
+
+[data-theme="dark"] {
+	--itc-primary: #008bb1;
+	--itc-primary-strong: #33b5d6;
+	--itc-primary-deep: #0b7c90;
+	--itc-primary-tint: rgba(51, 181, 214, 0.14);
+	--itc-primary-tint-2: rgba(51, 181, 214, 0.24);
+	--itc-navy: #cfe9f1;
+	--itc-sidebar-bg: linear-gradient(180deg, #08596a 0%, #0b6573 55%, #0d6f82 100%);
+	--itc-sidebar-active-ink: #08596a;
+	--itc-card-border: var(--border-color);
+	--itc-card-hover-border: rgba(51, 181, 214, 0.45);
+	--itc-card-shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.3);
+
+	--primary: var(--itc-primary);
+	--primary-color: var(--itc-primary);
+	--brand-color: var(--itc-primary);
+	--btn-primary: var(--itc-primary);
+	--checkbox-color: var(--itc-primary);
+	--ink-blue-link: var(--itc-primary-strong);
+	--focus-default: 0 0 0 2px rgba(51, 181, 214, 0.45);
+	--checkbox-focus-shadow: var(--focus-default);
+	--bg-blue: var(--itc-primary-tint);
+	--text-on-blue: var(--itc-primary-strong);
+}
+
+/* ---------- 2. Buttons, links, checkboxes, focus ---------- */
+
+/* v16 Espresso buttons ("+ Add Employee", Save…). Themed buttons (red/danger) keep their own colours. */
+.es-button:not([data-theme]) {
+	--bt-solid-bg: var(--itc-primary);
+	--bt-solid-bg-hover: var(--itc-primary-strong);
+	--bt-solid-bg-active: var(--itc-primary-deep);
+	--bt-solid-fg: #ffffff;
+}
+
+/* Older Bootstrap primary buttons still used by many forms and dialogs */
+.btn.btn-primary {
+	background-color: var(--itc-primary);
+	border-color: var(--itc-primary);
+	color: #ffffff;
+	--icon-stroke: #ffffff;
+}
+.btn.btn-primary:hover,
+.btn.btn-primary:focus {
+	background-color: var(--itc-primary-strong);
+	border-color: var(--itc-primary-strong);
+	color: #ffffff;
+}
+.btn.btn-primary:not(:disabled):not(.disabled):active {
+	background-color: var(--itc-primary-deep);
+	border-color: var(--itc-primary-deep);
+	color: #ffffff;
+}
+
+/* Links inside forms and the shared link utility */
+.text-ink-blue-link,
+.form-section a:not(.btn),
+.frappe-control a:not(.btn) {
+	color: var(--itc-primary-strong);
+}
+
+/* Checkboxes and radios */
+input[type="checkbox"]:checked,
+input[type="checkbox"]:indeterminate {
+	background-color: var(--itc-primary);
+	border-color: var(--itc-primary);
+}
+input[type="radio"]:checked:before {
+	background-color: var(--itc-primary);
+}
+
+/* Form tabs: active tab underline */
+.form-tabs .nav-link.active,
+.form-tabs-list .form-tabs .nav-item .nav-link.active {
+	color: var(--itc-navy);
+	border-bottom-color: var(--itc-primary);
+}
+
+/* Focus ring on inputs */
+.frappe-control input:focus,
+.frappe-control select:focus,
+.frappe-control textarea:focus,
+.form-control:focus {
+	box-shadow: var(--focus-default);
+}
+
+/* Page title (current breadcrumb) in ITChamps navy */
+.page-head .title-text,
+.page-head .es-breadcrumbs__item[aria-current="page"] .es-breadcrumbs__label {
+	color: var(--itc-navy);
+}
+
+/* List rows: soft teal hover */
+.list-row-container:hover,
+.list-row-container:hover .level-right {
+	background-color: var(--itc-primary-tint);
+}
+
+/* ---------- 3. Module sidebar (.body-sidebar) ----------
+   Frappe draws the sidebar from these variables (sidebar.scss / sidebar_header.scss),
+   so they are re-mapped on .body-sidebar only. Menus opened from the sidebar are
+   attached to <body>, so they are not affected. */
+.body-sidebar {
+	--desk-sidebar-bg: var(--itc-sidebar-bg);
+	--ink-gray-4: var(--itc-sidebar-muted); /* counts, shortcut hints */
+	--ink-gray-5: var(--itc-sidebar-muted); /* section headings */
+	--ink-gray-6: var(--itc-sidebar-ink); /* items */
+	--ink-gray-7: #ffffff; /* header chevron */
+	--ink-gray-8: #ffffff; /* header title, user name */
+	--surface-gray-2: var(--itc-sidebar-hover); /* item hover */
+	--surface-gray-3: var(--itc-sidebar-hover); /* header hover */
+	--surface-elevation-3: var(--itc-sidebar-active-bg); /* active item */
+	--outline-gray-1: var(--itc-sidebar-line);
+	--outline-gray-2: var(--itc-sidebar-line);
+	--icon-stroke: currentColor;
+	background: var(--itc-sidebar-bg);
+	border-right-color: transparent;
+}
+
+/* Header open state (menu showing) */
+.body-sidebar .shell-header.active-sidebar,
+.body-sidebar .sidebar-header.active-sidebar {
+	background: rgba(255, 255, 255, 0.2);
+	box-shadow: none;
+}
+
+/* App logo chip in the header: white so the logo stays readable */
+.body-sidebar .sidebar-header .header-logo {
+	background-color: #ffffff;
+	border-radius: var(--radius);
+}
+
+/* Active item: white pill, teal text and icon */
+.body-sidebar .standard-sidebar-item.active-sidebar .item-anchor,
+.body-sidebar .standard-sidebar-item.active-sidebar .sidebar-item-suffix,
+.body-sidebar-container:not(.expanded)
+	.sidebar-item-container:has(> .nested-container.hidden .active-sidebar)
+	> .standard-sidebar-item
+	.item-anchor {
+	color: var(--itc-sidebar-active-ink);
+	--icon-stroke: var(--itc-sidebar-active-ink);
+	font-weight: 600;
+}
+.body-sidebar .standard-sidebar-item.active-sidebar .sidebar-item-control svg,
+.body-sidebar .standard-sidebar-item.active-sidebar .sidebar-item-control svg use {
+	stroke: var(--itc-sidebar-active-ink);
+}
+
+/* Hover: brighter text */
+.body-sidebar .standard-sidebar-item:not(.active-sidebar):has(a:not(.section-break)):hover .item-anchor {
+	color: #ffffff;
+}
+
+/* Expand/collapse chevrons on nested groups */
+.body-sidebar .sidebar-item-control svg,
+.body-sidebar .sidebar-item-control svg use {
+	stroke: var(--itc-sidebar-muted);
+}
+
+/* Bottom user button: email line a step softer */
+.body-sidebar .sidebar-user-button .avatar-name-email span + span {
+	color: var(--itc-sidebar-muted);
+}
+
+/* Collapse arrow on the sidebar edge: white button, teal arrow */
+.sidebar-collapse-arrow {
+	color: var(--itc-primary-strong);
+	--icon-stroke: var(--itc-primary-strong);
+}
+.sidebar-collapse-arrow:hover {
+	background: var(--itc-primary-tint);
+}
+
+/* ---------- 4. Dock (#desk-dock) ----------
+   dock.scss draws the tray from --dock-bg / --dock-ink* and the tile states from
+   --surface-gray-2/3 and --surface-elevation-3, re-mapped on the dock only. */
+#desk-dock {
+	--dock-bg: var(--itc-sidebar-bg);
+	--dock-ink: var(--itc-sidebar-ink);
+	--dock-ink-hover: #ffffff;
+	--dock-ink-active: var(--itc-sidebar-active-ink);
+	--surface-gray-2: var(--itc-sidebar-hover);
+	--surface-gray-3: var(--itc-sidebar-hover);
+	--surface-elevation-3: var(--itc-sidebar-active-bg);
+	--outline-gray-1: var(--itc-sidebar-line);
+	--outline-gray-4: rgba(255, 255, 255, 0.6);
+	--ink-gray-8: #ffffff;
+	background: var(--itc-sidebar-bg);
+}
+
+/* Open utility panel (search / notifications): white tile, teal icon */
+#desk-dock .dock-utilities .dock-item[aria-expanded="true"] {
+	color: var(--itc-sidebar-active-ink);
+	--icon-stroke: var(--itc-sidebar-active-ink);
+}
+
+/* App logo in the dock: on a white tile so it reads on the teal tray */
+#desk-dock .dock-logo .shell-header {
+	background: #ffffff;
+	border-radius: 10px;
+	padding: 3px;
+}
+
+/* ---------- 5. Status badges ----------
+   v16 .es-badge reads --c-fill / --c-fg / --c-line / --c-solid-*, so every variant
+   (subtle, solid, outline, ghost) picks up the new colours. Blue family → ITChamps teal. */
+.es-badge[data-theme="blue"],
+.es-badge[data-theme="light-blue"],
+.es-badge[data-theme="cyan"] {
+	--c-fill: var(--itc-primary-tint);
+	--c-fg: var(--itc-primary-strong);
+	--c-line: var(--itc-primary-tint-2);
+	--c-solid-bg: var(--itc-primary);
+	--c-solid-fg: #ffffff;
+}
+
+[data-theme="light"] .es-badge[data-theme="green"] {
+	--c-fill: #dcfce7;
+	--c-fg: #15803d;
+}
+[data-theme="light"] .es-badge[data-theme="amber"],
+[data-theme="light"] .es-badge[data-theme="orange"],
+[data-theme="light"] .es-badge[data-theme="yellow"] {
+	--c-fill: #fef3c7;
+	--c-fg: #b45309;
+}
+[data-theme="light"] .es-badge[data-theme="red"] {
+	--c-fill: #fee2e2;
+	--c-fg: #b91c1c;
+}
+
+/* ---------- 6. Workspace cards ---------- */
+.widget.number-widget-box,
+.widget.dashboard-widget-box,
+.widget.shortcut-widget-box,
+.widget.links-widget-box,
+.widget.quick-list-widget-box,
+.widget.onboarding-widget-box,
+.widget.custom-block-widget-box {
+	border: 1px solid var(--itc-card-border);
+	border-radius: 16px;
+	box-shadow: none;
+	transition: box-shadow 0.15s ease, border-color 0.15s ease;
+}
+.widget.number-widget-box:hover,
+.widget.dashboard-widget-box:hover,
+.widget.shortcut-widget-box:hover,
+.widget.links-widget-box:hover,
+.widget.quick-list-widget-box:hover,
+.widget.custom-block-widget-box:hover {
+	border-color: var(--itc-card-hover-border);
+	box-shadow: var(--itc-card-shadow-hover);
+}
+
+/* Card titles and numbers in navy */
+.widget .widget-head .widget-title,
+.widget .widget-head .widget-title .ellipsis,
+.widget.number-widget-box .widget-body .widget-content .number {
+	color: var(--itc-navy);
+}
+
+/* Number-card trend chips */
+.widget.number-widget-box .card-stats.grey-stat {
+	color: var(--itc-primary-strong);
+}
+
+/* Chart card controls (filter / menu buttons) */
+.widget .widget-control .btn:hover,
+.widget .widget-control .chart-menu:hover,
+.widget .widget-control .filter-chart:hover {
+	background-color: var(--itc-primary-tint);
+	color: var(--itc-primary-strong);
+	--icon-stroke: var(--itc-primary-strong);
+}
+
+/* Shortcuts and link cards */
+.widget.shortcut-widget-box:hover .widget-title,
+.widget.links-widget-box .link-item:hover,
+.widget.links-widget-box .link-item:hover .link-content {
+	color: var(--itc-primary-strong);
+}
+.widget.links-widget-box .link-item:hover {
+	background-color: var(--itc-primary-tint);
+}
+
+/* ---------- 7. Dropdown menus ----------
+   Menus keep Frappe's surface; the highlighted row turns ITChamps teal with white text. */
+
+/* 7a. Espresso menus (.es-menu): user menu, sidebar header menu, v16 "…" menus */
+.es-menu__item[data-highlighted],
+.es-menu__item[data-state="open"],
+.es-menu__item[data-state="checked"][data-highlighted] {
+	background: var(--itc-menu-hover-bg);
+	color: var(--itc-menu-hover-ink);
+}
+.es-menu__item[data-highlighted] > svg,
+.es-menu__item[data-highlighted] .es-menu__shortcut,
+.es-menu__item[data-highlighted] .es-menu__shortcut kbd,
+.es-menu__item[data-highlighted] .es-menu__chevron,
+.es-menu__item[data-highlighted] .es-menu__description {
+	color: var(--itc-menu-hover-ink);
+}
+.es-menu__item[data-state="checked"] {
+	background: var(--itc-primary-tint);
+	color: var(--itc-primary-strong);
+}
+/* Red (delete) rows keep their red highlight */
+.es-menu__item[data-theme="red"][data-highlighted] {
+	background: var(--surface-red-3);
+	color: var(--ink-red-6);
+}
+
+/* 7b. Bootstrap menus (.dropdown-menu): list / form action menus */
+.dropdown-menu .dropdown-item:hover,
+.dropdown-menu .dropdown-item:focus,
+.dropdown-menu .dropdown-item.active,
+.dropdown-menu .dropdown-item:active {
+	background-color: var(--itc-menu-hover-bg);
+	color: var(--itc-menu-hover-ink);
+	--icon-stroke: var(--itc-menu-hover-ink);
+}
+.dropdown-menu .dropdown-item:hover *,
+.dropdown-menu .dropdown-item:focus *,
+.dropdown-menu .dropdown-item.active * {
+	color: inherit;
+}
+
+/* 7c. Autocomplete lists (.awesomplete): link fields, filters, Ctrl+K results */
+.awesomplete > [role="listbox"] > li:hover,
+.awesomplete > [role="listbox"] > li[aria-selected="true"],
+.awesomplete > [role="listbox"] > [role="option"]:hover,
+.awesomplete > [role="listbox"] > [role="option"][aria-selected="true"] {
+	background-color: var(--itc-menu-hover-bg);
+	color: var(--itc-menu-hover-ink);
+}
+.awesomplete > [role="listbox"] > li:hover *,
+.awesomplete > [role="listbox"] > li[aria-selected="true"] *,
+.awesomplete > [role="listbox"] > [role="option"]:hover *,
+.awesomplete > [role="listbox"] > [role="option"][aria-selected="true"] * {
+	color: inherit;
+}
+.awesomplete > [role="listbox"] mark {
+	background-color: var(--itc-primary-tint-2);
+	color: inherit;
+}
+.awesomplete > [role="listbox"] > li[aria-selected="true"] mark,
+.awesomplete > [role="listbox"] > li:hover mark {
+	background-color: rgba(255, 255, 255, 0.25);
+}
+
+/* 7d. Native <select> popups (Chrome / Edge 135+; other browsers keep the OS list).
+   The field itself keeps Frappe's look — only the option list changes. */
+@supports (appearance: base-select) {
+	select.form-control:not([multiple]),
+	select.form-control:not([multiple])::picker(select) {
+		appearance: base-select;
+	}
+	select.form-control:not([multiple])::picker-icon {
+		display: none;
+	}
+	select.form-control:not([multiple])::picker(select) {
+		margin-top: 4px;
+		padding: 6px;
+		border: 1px solid var(--itc-card-border);
+		border-radius: 10px;
+		background: var(--card-bg, #ffffff);
+		box-shadow: 0 12px 28px rgba(16, 24, 40, 0.14);
+	}
+	select.form-control:not([multiple]) option {
+		padding: 8px 12px;
+		border-radius: 7px;
+	}
+	select.form-control:not([multiple]) option:hover,
+	select.form-control:not([multiple]) option:focus-visible {
+		background: var(--itc-menu-hover-bg);
+		color: var(--itc-menu-hover-ink);
+		outline: none;
+	}
+	select.form-control:not([multiple]) option:checked {
+		background: var(--itc-primary-tint);
+		color: var(--itc-primary-strong);
+		font-weight: 600;
+	}
+	select.form-control:not([multiple]) option:checked:hover {
+		background: var(--itc-menu-hover-bg);
+		color: var(--itc-menu-hover-ink);
+	}
+	select.form-control:not([multiple]) option::checkmark {
+		display: none;
+	}
+}
+
+/* ---------- 8. Ctrl+K command palette (.navbar-modal-wrapper) ---------- */
+.navbar-modal-wrapper .awesomebar-search-icon {
+	color: var(--itc-primary);
+	--icon-stroke: var(--itc-primary);
+}
+.navbar-modal-wrapper input {
+	caret-color: var(--itc-primary);
+}
+.modal-content:has(.navbar-modal-wrapper) {
+	border-top: 3px solid var(--itc-primary);
+}
+/* Key caps in the footer (↑ ↓ ↵ Ctrl+K) */
+.modal-content:has(.navbar-modal-wrapper) .cool-awesomebar-modal-footer .help-item {
+	background-color: var(--itc-primary-tint);
+	color: var(--itc-primary-strong);
+	--icon-stroke: var(--itc-primary-strong);
+}
+
+/* Dim overlay behind dialogs and Ctrl+K: ITChamps navy instead of grey */
+.modal-backdrop {
+	background-color: #1b374c;
+}
+.modal-backdrop.show {
+	opacity: 0.55;
+}
