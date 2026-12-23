@@ -1,0 +1,220 @@
+/* =====================================================================
+   ITChamps theme for Frappe CRM (/crm only) — UI only, no data changes
+   Covers: 1. colour tokens  2. buttons, checkboxes, switches, tabs
+           3. sidebar  4. dropdown menus and select lists
+   Colours only — no fonts, widths or layout changed.
+   CRM draws its colours from frappe-ui variables (--surface-*, --ink-*,
+   --outline-*, --chart-*), so the theme re-maps those instead of restyling
+   each part. Checked against frappe-ui 1.3 / CRM 2.0 (Dec 2026).
+   Loaded by itchamps_theme/crm.py. Desk uses itchamps_desk.bundle.css.
+   ===================================================================== */
+
+/* ---------- 1. Colour tokens ---------- */
+/* "html:root" and "html[data-theme]" outrank CRM's own :root / [data-theme]. */
+html:root {
+	--itc-primary: #008bb1; /* ITChamps teal */
+	--itc-primary-strong: #007396; /* hover */
+	--itc-primary-deep: #0b6a80; /* pressed */
+	--itc-navy: #1b374c; /* headings */
+	--itc-sidebar-bg: linear-gradient(180deg, #0a8a9f 0%, #16b6cf 100%);
+	--itc-sidebar-ink: rgba(255, 255, 255, 0.88);
+	--itc-sidebar-muted: rgba(255, 255, 255, 0.72);
+	--itc-sidebar-hover: rgba(255, 255, 255, 0.14);
+	--itc-sidebar-line: rgba(255, 255, 255, 0.25);
+	--itc-sidebar-active-bg: #ffffff;
+	--itc-sidebar-active-ink: #0a8a9f;
+	--itc-sidebar-active-tint: #e6f4f8;
+	--itc-menu-bg: #f2f9fc;
+	--itc-menu-border: #cfe7f0;
+	--itc-menu-ink: #1b374c;
+	--itc-menu-icon: #3f6f82;
+	--itc-menu-hover-bg: rgba(0, 139, 177, 0.16);
+	--itc-menu-checked-bg: rgba(0, 139, 177, 0.08);
+
+	/* CRM's own greys, kept for the white notice cards inside the teal sidebar */
+	--itc-crm-ink-4: var(--ink-gray-4);
+	--itc-crm-ink-5: var(--ink-gray-5);
+	--itc-crm-ink-6: var(--ink-gray-6);
+	--itc-crm-ink-7: var(--ink-gray-7);
+	--itc-crm-ink-8: var(--ink-gray-8);
+	--itc-crm-surface-2: var(--surface-gray-2);
+
+	/* Titles and record names in navy */
+	--ink-gray-9: var(--itc-navy);
+
+	/* Blue family (links, info badges, blue buttons) in teal */
+	--ink-blue-link: #007396;
+	--surface-blue-1: #f2f9fc;
+	--surface-blue-2: #e6f4f8;
+	--surface-blue-3: #cce9f1;
+	--surface-blue-4: #a9d8e6;
+	--surface-blue-5: #4fb6d1;
+	--surface-blue-6: #008bb1;
+	--surface-blue-7: #007396;
+	--surface-blue-8: #0b6a80;
+	--surface-blue-9: #0b5468;
+	--surface-blue-10: #1b374c;
+	--ink-blue-1: #e6f4f8;
+	--ink-blue-2: #cce9f1;
+	--ink-blue-3: #a9d8e6;
+	--ink-blue-4: #4fb6d1;
+	--ink-blue-5: #008bb1;
+	--ink-blue-6: #007fa2;
+	--ink-blue-7: #007396;
+	--ink-blue-8: #0b5468;
+	--ink-blue-9: #1b374c;
+	--outline-blue-1: #e6f4f8;
+	--outline-blue-2: #cce9f1;
+	--outline-blue-3: #a9d8e6;
+	--outline-blue-4: #4fb6d1;
+	--outline-blue-5: #008bb1;
+	--outline-blue-6: #007396;
+
+	/* Charts: same palette as the Desk charts (dashboards/theme.js) */
+	--chart-categorical-1: #008bb1;
+	--chart-categorical-2: #1b374c;
+	--chart-categorical-3: #33b5d6;
+	--chart-categorical-4: #d97706;
+	--chart-categorical-5: #5b7f95;
+	--chart-categorical-6: #7fd0e3;
+	--chart-categorical-7: #b45309;
+	--chart-categorical-8: #9aa9b5;
+	--chart-categorical-9: #dc2626;
+	--chart-categorical-10: #f4cd80;
+	--chart-sequential-1: #0b5468;
+	--chart-sequential-2: #008bb1;
+	--chart-sequential-3: #33b5d6;
+	--chart-sequential-4: #5cc3dd;
+	--chart-sequential-5: #7fd0e3;
+	--chart-sequential-6: #94d8e8;
+	--chart-sequential-7: #b5e4ef;
+	--chart-sequential-8: #d9f1f7;
+	--chart-sequential-9: #edf8fb;
+}
+
+html[data-theme="dark"] {
+	--itc-navy: #cfe9f1;
+	--itc-sidebar-bg: linear-gradient(180deg, #08596a 0%, #0b6573 55%, #0d6f82 100%);
+	--itc-sidebar-active-ink: #08596a;
+	--itc-menu-bg: #13252f;
+	--itc-menu-border: rgba(51, 181, 214, 0.25);
+	--itc-menu-ink: #d6ecf3;
+	--itc-menu-icon: #8fc3d4;
+	--itc-menu-hover-bg: rgba(51, 181, 214, 0.22);
+	--itc-menu-checked-bg: rgba(51, 181, 214, 0.12);
+
+	--ink-blue-link: #33b5d6;
+	--surface-blue-1: #0d2229;
+	--surface-blue-2: #0f2e38;
+	--surface-blue-3: #123a47;
+	--surface-blue-4: #15495a;
+	--surface-blue-5: #0b5f75;
+	--surface-blue-6: #0b7c90;
+	--surface-blue-7: #008bb1;
+	--surface-blue-8: #33b5d6;
+	--surface-blue-9: #7fd0e3;
+	--surface-blue-10: #b5e4ef;
+	--ink-blue-1: #123a47;
+	--ink-blue-2: #15495a;
+	--ink-blue-3: #0b5f75;
+	--ink-blue-4: #0b7c90;
+	--ink-blue-5: #33b5d6;
+	--ink-blue-6: #4fbfdb;
+	--ink-blue-7: #7fd0e3;
+	--ink-blue-8: #b5e4ef;
+	--ink-blue-9: #d6ecf3;
+	--outline-blue-1: #0f2e38;
+	--outline-blue-2: #123a47;
+	--outline-blue-3: #15495a;
+	--outline-blue-4: #0b5f75;
+	--outline-blue-5: #0b7c90;
+	--outline-blue-6: #008bb1;
+
+	/* Navy and slate are too dark on a dark page */
+	--chart-categorical-2: #9dc3d6;
+	--chart-categorical-5: #7d9fb3;
+}
+
+/* ---------- 2. Buttons, checkboxes, switches, tabs ---------- */
+/* CRM's main buttons, switches, radios and checkboxes are drawn in its darkest
+   grey (10 = normal, 9 = hover, 8 = pressed). Only these controls turn teal, so
+   tooltips and other dark grey parts keep CRM's colour. Red buttons are unchanged. */
+button,
+input[type="checkbox"],
+input[type="radio"],
+[role="progressbar"] {
+	--surface-gray-10: var(--itc-primary);
+	--surface-gray-9: var(--itc-primary-strong);
+	--surface-gray-8: var(--itc-primary-deep);
+}
+/* White label on teal, in dark mode too */
+button.bg-surface-gray-10.text-ink-base,
+button.bg-surface-gray-9.text-ink-base,
+button.bg-surface-gray-8.text-ink-base {
+	--ink-base: #ffffff;
+}
+/* Active tab underline */
+[role="tablist"],
+[data-slot="tab-buttons"] {
+	--outline-gray-8: var(--itc-primary);
+}
+
+/* ---------- 3. Sidebar ----------
+   ".peer/sidebar" is on CRM's main sidebar only, so the Settings window and the
+   setup previews keep their own look. Menus opened from it attach to <body>. */
+.peer\/sidebar[data-slot="sidebar"] {
+	--ink-gray-4: var(--itc-sidebar-muted);
+	--ink-gray-5: var(--itc-sidebar-muted); /* section headings, shortcut keys */
+	--ink-gray-6: var(--itc-sidebar-ink); /* items */
+	--ink-gray-7: var(--itc-sidebar-ink); /* icons */
+	--ink-gray-8: #ffffff;
+	--ink-gray-9: #ffffff; /* CRM name */
+	--surface-gray-1: transparent; /* gap around the unread dot and notices */
+	--surface-gray-2: var(--itc-sidebar-hover); /* item hover, key caps */
+	--surface-elevation-3: var(--itc-sidebar-hover); /* header while its menu is open */
+	--outline-gray-2: var(--itc-sidebar-line);
+	background: var(--itc-sidebar-bg);
+	border-right-color: transparent;
+}
+/* Active item: white pill, teal text and icon */
+.peer\/sidebar [data-slot="sidebar-item"][data-state="active"] {
+	--surface-elevation-3: var(--itc-sidebar-active-bg);
+	--surface-gray-2: var(--itc-sidebar-active-tint);
+	--ink-gray-6: var(--itc-sidebar-active-ink);
+	--ink-gray-7: var(--itc-sidebar-active-ink);
+	--ink-gray-8: var(--itc-sidebar-active-ink);
+}
+/* Unread dot and notice count: white, so they show on teal */
+.peer\/sidebar .bg-surface-gray-9 {
+	--surface-gray-9: #ffffff;
+	--ink-base: var(--itc-sidebar-active-ink);
+}
+/* Notice cards keep CRM's normal colours */
+.peer\/sidebar [data-slot="sidebar-card"] {
+	--ink-gray-4: var(--itc-crm-ink-4);
+	--ink-gray-5: var(--itc-crm-ink-5);
+	--ink-gray-6: var(--itc-crm-ink-6);
+	--ink-gray-7: var(--itc-crm-ink-7);
+	--ink-gray-8: var(--itc-crm-ink-8);
+	--ink-gray-9: var(--itc-navy);
+	--surface-gray-2: var(--itc-crm-surface-2);
+}
+
+/* ---------- 4. Dropdown menus and select lists ----------
+   Light blue panel, see-through teal hover, as on the Desk. */
+.menu-content,
+[data-slot="content"]:has([role="listbox"]),
+[data-slot="content"][role="listbox"] {
+	--surface-elevation-2: var(--itc-menu-bg);
+	--surface-gray-2: var(--itc-menu-checked-bg); /* selected row */
+	--surface-gray-3: var(--itc-menu-checked-bg);
+	--surface-gray-4: var(--itc-menu-hover-bg); /* selected row, highlighted */
+	--surface-alpha-gray-1: var(--itc-menu-hover-bg);
+	--surface-alpha-gray-2: var(--itc-menu-hover-bg);
+	--surface-alpha-gray-3: var(--itc-menu-hover-bg);
+	--outline-elevation-2: var(--itc-menu-border);
+	--outline-gray-1: var(--itc-menu-border);
+	--ink-gray-6: var(--itc-menu-icon);
+	--ink-gray-7: var(--itc-menu-ink);
+	--ink-gray-8: var(--itc-menu-ink);
+}
