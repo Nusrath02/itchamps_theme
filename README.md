@@ -1,7 +1,7 @@
 # ITChamps Theme
 
-Frappe v16 custom app for the ITChamps Desk theme. **UI only — no data changes.**
-Desk (`/desk`) only; website and portal pages are not touched.
+Frappe v16 custom app for the ITChamps theme on Desk and Frappe CRM. **UI only — no data changes.**
+Desk (`/desk`) and Frappe CRM (`/crm`) only; website and portal pages are not touched.
 
 ## What it does now (colour theme)
 
@@ -32,6 +32,14 @@ Recruitment, Tax & Benefits — plus an HR home on `/desk` in place of Frappe's 
 `public/js/dashboards/theme.js` returns the ITChamps palette from
 `frappe.utils.get_chart_palette()`, so every Desk chart that sets no colours of its
 own (workspace, dashboard and report charts) uses ITChamps colours.
+
+## Frappe CRM
+
+`public/css/itchamps_crm.bundle.css` gives CRM the same colours: gradient sidebar with a
+white active item, teal main buttons, checkboxes, switches, links and blue badges, light blue
+dropdowns, and the ITChamps chart palette, in light and dark mode. CRM does not read
+`app_include_css`, so `itchamps_theme/crm.py` (an `after_request` hook) adds the stylesheet to
+`/crm` pages. After a major CRM update, check that the sidebar and buttons are still themed.
 
 ## Rules
 
